@@ -86,17 +86,46 @@ body,
   gap: 8px;
   z-index: 5;
   transition: max-height 0.2s ease;
+  /* Bound height so flex children can shrink/scroll instead of overflowing */
+  overflow: hidden;
 }
 
 .mobile-sheet--expanded {
   max-height: 78%;
 }
 
+/* Only the arrow tab remains — marks where the menu starts */
+.mobile-sheet--peek {
+  max-height: none;
+  height: auto;
+  padding: 0;
+  padding-bottom: var(--safe-b);
+  gap: 0;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+}
+
+.mobile-sheet--peek .sheet-handle {
+  padding: 12px 0 calc(12px + var(--safe-b));
+  min-height: 40px;
+}
+
 .sheet-handle {
   display: flex;
+  align-items: center;
   justify-content: center;
+  width: 100%;
+  margin: 0;
   padding: 10px 0 4px;
+  border: none;
+  background: transparent;
+  color: var(--text);
   cursor: grab;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.sheet-handle:active {
+  cursor: grabbing;
 }
 
 .handle-bar {
@@ -119,6 +148,7 @@ body,
   align-items: flex-start;
   gap: 8px;
   padding: 8px 4px;
+  flex-shrink: 0;
 }
 
 .selection-header strong {
@@ -144,6 +174,8 @@ body,
   scrollbar-width: none;
   border-bottom: 1px solid var(--border);
   padding-bottom: 6px;
+  /* Never let the sheet crush the tab bar when content is tall */
+  flex-shrink: 0;
 }
 
 .tabs::-webkit-scrollbar {
@@ -171,12 +203,26 @@ body,
   margin: 12px 0;
 }
 
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  min-height: 28px;
+}
+
 .section-title {
-  margin: 0 0 8px;
+  margin: 0;
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--muted);
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .section-body {
@@ -187,21 +233,26 @@ body,
 
 .swatch-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
+  align-content: start;
 }
 
 .swatch-grid--dense {
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   max-height: 220px;
+  overflow-x: hidden;
   overflow-y: auto;
   padding-right: 4px;
 }
 
 .swatch {
+  display: block;
   width: 100%;
   aspect-ratio: 1;
-  min-height: 44px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
   border-radius: 10px;
   border: 2px solid transparent;
   cursor: pointer;
@@ -221,6 +272,12 @@ body,
   gap: 2px;
 }
 
+.seg--compact {
+  flex: 0 0 auto;
+  border-radius: 8px;
+  padding: 2px;
+}
+
 .seg-btn {
   flex: 1;
   border: none;
@@ -231,6 +288,14 @@ body,
   min-height: 44px;
   cursor: pointer;
   font-size: 12px;
+}
+
+.seg--compact .seg-btn {
+  flex: 0 0 auto;
+  min-height: 28px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 11px;
 }
 
 .seg-btn.active {
@@ -294,6 +359,7 @@ body,
 .row {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
 }
 
 .gap {
@@ -476,6 +542,22 @@ input[type="range"] {
   .desktop-panel {
     display: none;
   }
+
+  .swatch-grid--dense {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    /* Let the sheet scroll — nested swatch scroll fights touch gestures */
+    max-height: none;
+    overflow: visible;
+    padding-right: 0;
+  }
+
+  .section-header {
+    gap: 6px;
+  }
+
+  .seg--compact .seg-btn {
+    padding: 4px 8px;
+  }
 }
 
 @media (min-width: 769px) {
@@ -495,5 +577,10 @@ input[type="range"] {
     border-radius: 16px 0 0 16px;
     border: 1px solid var(--border);
     border-right: none;
+  }
+
+  .mobile-sheet--peek {
+    width: min(72px, 18vw);
+    border-radius: 16px 0 0 16px;
   }
 }

@@ -1,6 +1,5 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type PointerEvent } from "react";
 import { Tabs } from "./Tabs";
-import { SelectionHeader } from "./SelectionHeader";
 import { FinishPicker } from "./sections/FinishPicker";
 import { FittingsPanel } from "./sections/FittingsPanel";
 import { AidsPanel } from "./sections/AidsPanel";
@@ -14,41 +13,72 @@ const TABS = [
   { id: "view", label: "View" },
 ];
 
+/** Peek = handle only; open = mid sheet; expanded = tall sheet. */
+type SheetSize = "peek" | "open" | "expanded";
+
 export const MobileSheet = () => {
   const [tab, setTab] = useState("finishes");
-  const [expanded, setExpanded] = useState(false);
+  const [size, setSize] = useState<SheetSize>("peek");
   const startY = useRef(0);
 
+  const onHandlePointerDown = (e: PointerEvent<HTMLButtonElement>) => {
+    startY.current = e.clientY;
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+
+  const onHandlePointerUp = (e: PointerEvent<HTMLButtonElement>) => {
+    const dy = e.clientY - startY.current;
+    if (dy < -40) {
+      setSize((s) => (s === "peek" ? "open" : "expanded"));
+      return;
+    }
+    if (dy > 40) {
+      setSize((s) => (s === "expanded" ? "open" : "peek"));
+      return;
+    }
+    // Tap: step up from peek, otherwise step down toward peek
+    setSize((s) => {
+      if (s === "peek") return "open";
+      if (s === "open") return "peek";
+      return "open";
+    });
+  };
+
+  const sheetClass =
+    size === "peek"
+      ? "mobile-sheet mobile-sheet--peek"
+      : size === "expanded"
+        ? "mobile-sheet mobile-sheet--expanded"
+        : "mobile-sheet";
+
   return (
-    <aside className={`mobile-sheet${expanded ? " mobile-sheet--expanded" : ""}`}>
-      <div
+    <aside className={sheetClass}>
+      <button
+        type="button"
         className="sheet-handle"
-        onPointerDown={(e) => {
-          startY.current = e.clientY;
-          (e.target as HTMLElement).setPointerCapture(e.pointerId);
-        }}
-        onPointerUp={(e) => {
-          const dy = e.clientY - startY.current;
-          if (dy < -40) setExpanded(true);
-          if (dy > 40) setExpanded(false);
-        }}
-        onClick={() => setExpanded((v) => !v)}
+        aria-label={size === "peek" ? "Show menu" : "Hide menu"}
+        aria-expanded={size !== "peek"}
+        onPointerDown={onHandlePointerDown}
+        onPointerUp={onHandlePointerUp}
       >
-        <div className="handle-bar" />
-      </div>
-      <SelectionHeader />
-      <Tabs tabs={TABS} active={tab} onChange={setTab} />
-      <div className="panel-scroll">
-        {tab === "layouts" && <LayoutPicker />}
-        {tab === "finishes" && <FinishPicker />}
-        {tab === "fittings" && <FittingsPanel />}
-        {tab === "view" && (
-          <>
-            <ViewControls />
-            <AidsPanel compact />
-          </>
-        )}
-      </div>
+        <span className="handle-bar" aria-hidden />
+      </button>
+      {size !== "peek" && (
+        <>
+          <Tabs tabs={TABS} active={tab} onChange={setTab} />
+          <div className="panel-scroll">
+            {tab === "layouts" && <LayoutPicker />}
+            {tab === "finishes" && <FinishPicker />}
+            {tab === "fittings" && <FittingsPanel />}
+            {tab === "view" && (
+              <>
+                <ViewControls />
+                <AidsPanel compact />
+              </>
+            )}
+          </div>
+        </>
+      )}
     </aside>
   );
 };

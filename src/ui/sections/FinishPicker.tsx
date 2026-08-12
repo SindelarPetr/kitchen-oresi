@@ -57,33 +57,27 @@ export const FinishPicker = () => {
 
   return (
     <>
-      <Section title="Cabinet finish (Oresi)">
-        <p className="hint">
-          Dolti &amp; Dolti Collection decors from{" "}
-          <a
-            href="https://oresi.cz/vzorniky/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            oresi.cz/vzorniky
-          </a>
-        </p>
-        <div className="seg">
-          <button
-            type="button"
-            className={tab === "dolti" ? "seg-btn active" : "seg-btn"}
-            onClick={() => setTab("dolti")}
-          >
-            Dolti
-          </button>
-          <button
-            type="button"
-            className={tab === "collection" ? "seg-btn active" : "seg-btn"}
-            onClick={() => setTab("collection")}
-          >
-            Collection
-          </button>
-        </div>
+      <Section
+        title="Cabinet finish"
+        action={
+          <div className="seg seg--compact">
+            <button
+              type="button"
+              className={tab === "dolti" ? "seg-btn active" : "seg-btn"}
+              onClick={() => setTab("dolti")}
+            >
+              Dolti
+            </button>
+            <button
+              type="button"
+              className={tab === "collection" ? "seg-btn active" : "seg-btn"}
+              onClick={() => setTab("collection")}
+            >
+              Collection
+            </button>
+          </div>
+        }
+      >
         <div className="swatch-grid swatch-grid--dense">
           {finishes.map((f) => (
             <FinishSwatch
