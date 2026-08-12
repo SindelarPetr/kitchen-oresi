@@ -106,7 +106,7 @@ body,
 
 .mobile-sheet--peek .sheet-handle {
   padding: 12px 0 calc(12px + var(--safe-b));
-  min-height: 40px;
+  min-height: 44px;
 }
 
 .sheet-handle {
@@ -115,10 +115,14 @@ body,
   justify-content: center;
   width: 100%;
   margin: 0;
-  padding: 10px 0 4px;
+  padding: 10px 0 6px;
   border: none;
   background: transparent;
-  color: var(--text);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
   cursor: grab;
   flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;
@@ -128,11 +132,18 @@ body,
   cursor: grabbing;
 }
 
-.handle-bar {
-  width: 42px;
-  height: 4px;
-  border-radius: 999px;
-  background: #5a657a;
+.mobile-sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  flex: 1;
+}
+
+/* Brief shield after opening from peek so the opening tap can't hit a swatch */
+.mobile-sheet-body--guard,
+.mobile-sheet-body--guard * {
+  pointer-events: none !important;
 }
 
 .panel-scroll {
