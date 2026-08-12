@@ -39,10 +39,16 @@ export const FinishPicker = () => {
   const setSinkMount = useKitchen((s) => s.setSinkMount);
 
   const scene = useResolvedScene();
-  const selectedKind =
-    scene.modules.find((m) => m.id === selectedId)?.kind ?? "base";
-  const finishKind =
-    selectedKind === "wall" || selectedKind === "tall" ? selectedKind : "base";
+  const selected = scene.modules.find((m) => m.id === selectedId);
+  const finishKind = (() => {
+    if (!selected) return "base" as const;
+    if (selected.kind === "tall") return "tall" as const;
+    if (selected.kind === "wall") {
+      // Deep ceiling cabinets (560) vs shallow mid-uppers (320)
+      return selected.size.depth > 400 ? ("top" as const) : ("wall" as const);
+    }
+    return "base" as const;
+  })();
   const activeFinish: FinishId = selectedId
     ? (overrides[selectedId] ?? groupFinish[finishKind])
     : groupFinish.base;
@@ -105,14 +111,21 @@ export const FinishPicker = () => {
           </button>
         )}
         <div className="row gap">
-          {(["base", "wall", "tall"] as const).map((kind) => (
+          {(
+            [
+              ["base", "base"],
+              ["wall", "wall"],
+              ["top", "top"],
+              ["tall", "tall"],
+            ] as const
+          ).map(([kind, label]) => (
             <button
               key={kind}
               type="button"
               className="btn btn-sm"
               onClick={() => setGroupFinish(kind, activeFinish)}
             >
-              Set {kind}
+              Set {label}
             </button>
           ))}
         </div>

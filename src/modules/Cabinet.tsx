@@ -19,8 +19,19 @@ type Props = {
   module: ResolvedModule;
 };
 
+/** Shallow mid-wall → `wall`; deep ceiling tops (560) → `top`. */
+const finishGroupFor = (
+  module: ResolvedModule,
+): "base" | "wall" | "tall" | "top" => {
+  if (module.kind === "tall") return "tall";
+  if (module.kind === "wall") {
+    return module.size.depth > 400 ? "top" : "wall";
+  }
+  return "base";
+};
+
 const CabinetBody = ({ module }: Props) => {
-  const kind = module.kind === "appliance" ? "base" : module.kind;
+  const kind = finishGroupFor(module);
   const finishId = useKitchen((s) => s.resolveFinish(module.id, kind));
   const cabinetInteriorId = useKitchen((s) => s.cabinetInterior);
   const drawerInteriorId = useKitchen((s) => s.drawerInterior);

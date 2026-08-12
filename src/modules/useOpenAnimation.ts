@@ -49,14 +49,18 @@ export const useOpenRotation = (
 };
 
 /** Pulls a drawer group out along +Z (cabinet local forward). */
-export const useOpenTranslate = (id: string, distance: number) => {
+export const useOpenTranslate = (
+  id: string,
+  distance: number,
+  includeInOpenAll = true,
+) => {
   const ref = useRef<Group>(null);
 
   useFrame((_, dt) => {
     const g = ref.current;
     if (!g) return;
     const safe = Number.isFinite(distance) ? distance : 0;
-    const target = isOpen(id) ? safe : 0;
+    const target = isOpen(id, includeInOpenAll) ? safe : 0;
     g.position.z = MathUtils.damp(g.position.z, target, 10, dt);
   });
 

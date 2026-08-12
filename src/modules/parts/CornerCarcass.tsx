@@ -81,6 +81,9 @@ export const CornerCarcass = ({
 /**
  * Placement for the return-leg drawer bank (mm, module-local).
  * Origin of the returned group is the front plane centre.
+ *
+ * Only the protruding leg past the main carcass gets drawers — otherwise the
+ * return bank overlaps the main-face drawers in the corner square.
  */
 export const cornerReturnFront = (
   width: number,
@@ -91,8 +94,10 @@ export const cornerReturnFront = (
   const side = returnSide === "start" ? -1 : 1;
   const stripCenterX = side * (width / 2 - depth / 2);
   const faceX = stripCenterX - side * (depth / 2);
-  const faceWidth = returnLength - PANEL;
-  const faceCenterZ = -depth / 2 + returnLength / 2;
+  // Protruding length beyond the main box (minus tip end panel)
+  const returnExtra = Math.max(returnLength - depth, 200);
+  const faceWidth = Math.max(returnExtra - PANEL, 200);
+  const faceCenterZ = depth / 2 + returnExtra / 2;
   const rotationY = returnSide === "start" ? Math.PI / 2 : -Math.PI / 2;
   return {
     position: [faceX, 0, faceCenterZ] as [number, number, number],

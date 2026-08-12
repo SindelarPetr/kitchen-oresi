@@ -17,7 +17,18 @@ export type FrontSpec =
   | { type: "doubleDoor" }
   /** Bottom-hinged panel (dishwasher, etc.). */
   | { type: "dropDoor" }
-  | { type: "drawers"; splits: number[]; contents?: "trash" }
+  | {
+      type: "drawers";
+      splits: number[];
+      contents?: "trash";
+      /** Fixed mid plank on each drawer front / tray (e.g. corner singles). */
+      divider?: "mid-plank";
+      /**
+       * Inner accessory in the top drawer (index 0). Cutlery: small tray that
+       * only opens after the main drawer is pulled out.
+       */
+      insert?: "cutlery";
+    }
   /** Vertically stacked hinged panels (e.g. built-in fridge + freezer). */
   | { type: "stackedDoors"; splits: number[] }
   | { type: "open"; shelves: number }
@@ -49,8 +60,21 @@ export const CABINETS: Record<string, CabinetDef> = {
     width: 900,
     depth: 560,
     height: 720,
-    // Drawer banks on the north face and on the longer west L-return
-    front: { type: "drawers", splits: [1, 2, 2] },
+    // Two pull-outs per face — upper + lower (north + west return)
+    front: { type: "drawers", splits: [1, 1] },
+    isCorner: true,
+    // West run ends at 3015 (incl. 15 mm filler) of 3930 → leg 915 to butt cleanly
+    cornerReturn: 915,
+  },
+  /** Shorter north face — frees a bay between hob and the tall oven column. */
+  "base-corner-600": {
+    id: "base-corner-600",
+    label: "Base Corner Drawers 600",
+    kind: "base",
+    width: 600,
+    depth: 560,
+    height: 720,
+    front: { type: "drawers", splits: [1, 1] },
     isCorner: true,
     // West run ends at 3015 (incl. 15 mm filler) of 3930 → leg 915 to butt cleanly
     cornerReturn: 915,
@@ -94,7 +118,8 @@ export const CABINETS: Record<string, CabinetDef> = {
     width: 585,
     depth: 560,
     height: 720,
-    front: { type: "drawers", splits: [1, 2, 2] },
+    // Bottom → top: deep pot drawer (~67%) + upper (~33%)
+    front: { type: "drawers", splits: [2, 1] },
   },
   "base-drawers-800": {
     id: "base-drawers-800",
@@ -112,7 +137,8 @@ export const CABINETS: Record<string, CabinetDef> = {
     width: 600,
     depth: 560,
     height: 720,
-    front: { type: "drawers", splits: [1, 2, 2] },
+    // Double bank; top drawer carries a nested cutlery tray
+    front: { type: "drawers", splits: [1, 1], insert: "cutlery" },
   },
   "base-drawers-450": {
     id: "base-drawers-450",
@@ -122,6 +148,34 @@ export const CABINETS: Record<string, CabinetDef> = {
     depth: 560,
     height: 720,
     front: { type: "drawers", splits: [1, 2, 2] },
+  },
+  /** Narrow bay left of the 800 sink in the single-column layout. */
+  "base-drawers-400": {
+    id: "base-drawers-400",
+    label: "Base Drawers 400",
+    kind: "base",
+    width: 400,
+    depth: 560,
+    height: 720,
+    front: { type: "drawers", splits: [1, 1], insert: "cutlery" },
+  },
+  "base-drawers-300": {
+    id: "base-drawers-300",
+    label: "Base Drawers 300",
+    kind: "base",
+    width: 300,
+    depth: 560,
+    height: 720,
+    front: { type: "drawers", splits: [1, 1] },
+  },
+  "base-drawers-200": {
+    id: "base-drawers-200",
+    label: "Base Drawers 200",
+    kind: "base",
+    width: 200,
+    depth: 560,
+    height: 720,
+    front: { type: "drawers", splits: [1, 1] },
   },
   "base-door-600": {
     id: "base-door-600",
@@ -160,6 +214,26 @@ export const CABINETS: Record<string, CabinetDef> = {
     height: 720,
     front: { type: "none" },
   },
+  /** Oven under the hob — worktop cutout above, appliance inside. */
+  "base-oven-hob-600": {
+    id: "base-oven-hob-600",
+    label: "Oven Housing + Hob 600",
+    kind: "base",
+    width: 600,
+    depth: 560,
+    height: 720,
+    front: { type: "none" },
+    cutout: "hob",
+  },
+  "base-microwave-600": {
+    id: "base-microwave-600",
+    label: "Microwave Housing 600",
+    kind: "base",
+    width: 600,
+    depth: 560,
+    height: 720,
+    front: { type: "none" },
+  },
   "wall-door-600": {
     id: "wall-door-600",
     label: "Wall Door 600",
@@ -186,6 +260,34 @@ export const CABINETS: Record<string, CabinetDef> = {
     depth: 320,
     height: 720,
     front: { type: "open", shelves: 2 },
+  },
+  "wall-door-300": {
+    id: "wall-door-300",
+    label: "Wall Door 300",
+    kind: "wall",
+    width: 300,
+    depth: 320,
+    height: 720,
+    front: { type: "door" },
+  },
+  /** Last mid-wall bay on west — reaches the north wall (fills the L-corner). */
+  "wall-door-315": {
+    id: "wall-door-315",
+    label: "Wall Door 315",
+    kind: "wall",
+    width: 315,
+    depth: 320,
+    height: 720,
+    front: { type: "door" },
+  },
+  "wall-door-400": {
+    id: "wall-door-400",
+    label: "Wall Door 400",
+    kind: "wall",
+    width: 400,
+    depth: 320,
+    height: 720,
+    front: { type: "door" },
   },
   "wall-door-450": {
     id: "wall-door-450",
@@ -252,6 +354,33 @@ export const CABINETS: Record<string, CabinetDef> = {
     height: TOP_CABINET_HEIGHT,
     front: { type: "doubleDoor" },
   },
+  "top-door-300": {
+    id: "top-door-300",
+    label: "Top Door 300",
+    kind: "wall",
+    width: 300,
+    depth: 320,
+    height: TOP_CABINET_HEIGHT,
+    front: { type: "door" },
+  },
+  "top-door-315": {
+    id: "top-door-315",
+    label: "Top Door 315",
+    kind: "wall",
+    width: 315,
+    depth: 320,
+    height: TOP_CABINET_HEIGHT,
+    front: { type: "door" },
+  },
+  "top-door-400": {
+    id: "top-door-400",
+    label: "Top Door 400",
+    kind: "wall",
+    width: 400,
+    depth: 320,
+    height: TOP_CABINET_HEIGHT,
+    front: { type: "door" },
+  },
   "top-door-450": {
     id: "top-door-450",
     label: "Top Door 450",
@@ -294,6 +423,75 @@ export const CABINETS: Record<string, CabinetDef> = {
     kind: "wall",
     width: 1200,
     depth: 320,
+    height: TOP_CABINET_HEIGHT,
+    front: { type: "doubleDoor" },
+  },
+  /** Ceiling strip same depth as tall columns (560) — split layouts. */
+  "top-deep-600": {
+    id: "top-deep-600",
+    label: "Top Deep Door 600",
+    kind: "wall",
+    width: 600,
+    depth: 560,
+    height: TOP_CABINET_HEIGHT,
+    front: { type: "door" },
+  },
+  "top-deep-655": {
+    id: "top-deep-655",
+    label: "Top Deep Door 655",
+    kind: "wall",
+    width: 655,
+    depth: 560,
+    height: TOP_CABINET_HEIGHT,
+    front: { type: "door" },
+  },
+  "top-deep-955": {
+    id: "top-deep-955",
+    label: "Top Deep Double 955",
+    kind: "wall",
+    width: 955,
+    depth: 560,
+    height: TOP_CABINET_HEIGHT,
+    front: { type: "doubleDoor" },
+  },
+  /**
+   * Blind corner carcass on the west deep-top run (3370→3930): fills the L void
+   * behind the aligned door fronts without a door of its own.
+   */
+  "top-deep-corner-560": {
+    id: "top-deep-corner-560",
+    label: "Top Deep Corner Fill 560",
+    kind: "wall",
+    width: 560,
+    depth: 560,
+    height: TOP_CABINET_HEIGHT,
+    front: { type: "none" },
+  },
+  "top-deep-900": {
+    id: "top-deep-900",
+    label: "Top Deep Double 900",
+    kind: "wall",
+    width: 900,
+    depth: 560,
+    height: TOP_CABINET_HEIGHT,
+    front: { type: "doubleDoor" },
+  },
+  /** Fills north run from west deep-top kiss (560) to the tall column (1500). */
+  "top-deep-940": {
+    id: "top-deep-940",
+    label: "Top Deep Double 940",
+    kind: "wall",
+    width: 940,
+    depth: 560,
+    height: TOP_CABINET_HEIGHT,
+    front: { type: "doubleDoor" },
+  },
+  "top-deep-1200": {
+    id: "top-deep-1200",
+    label: "Top Deep Double 1200",
+    kind: "wall",
+    width: 1200,
+    depth: 560,
     height: TOP_CABINET_HEIGHT,
     front: { type: "doubleDoor" },
   },

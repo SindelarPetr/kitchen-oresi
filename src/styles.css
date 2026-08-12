@@ -319,6 +319,44 @@ body,
   cursor: not-allowed;
 }
 
+.layout-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.layout-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.layout-card:hover {
+  border-color: var(--accent);
+}
+
+.layout-card.active {
+  border-color: var(--accent);
+  background: #243250;
+}
+
+.layout-card-name {
+  font-size: 13px;
+}
+
+.layout-card-summary {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
 .walk-overlay {
   pointer-events: none;
   position: absolute;

@@ -144,6 +144,9 @@ const resolveRunModules = (
  * Mid-wall + ceiling cabinet pairs share one open cavity (no horizontal divider).
  * The upper module grows a continuous carcass; the top module keeps its door only.
  * Tall columns and base units are untouched.
+ *
+ * Skip the merge when the top strip is deeper than the mid unit (column-depth
+ * ceiling cabinets) so those tops keep their own full-depth carcass.
  */
 const openStackedWallCavities = (
   run: RunDef,
@@ -159,6 +162,7 @@ const openStackedWallCavities = (
       const ts = tSpans[j];
       const overlap = Math.min(us.end, ts.end) - Math.max(us.start, ts.start);
       if (overlap < Math.min(us.width, ts.width) * 0.5) continue;
+      if (top[j].size.depth > upper[i].size.depth + 1) continue;
       upper[i].carcassOpenTop = true;
       upper[i].stackExtraHeight = top[j].size.height;
       top[j].carcassOpenBottom = true;

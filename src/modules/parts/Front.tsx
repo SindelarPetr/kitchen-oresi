@@ -1,4 +1,5 @@
 import { Outlines } from "@react-three/drei";
+import { useEffect } from "react";
 import type { Material } from "three";
 import type { FrontSpec, HandleId } from "../../catalog";
 import { useKitchen } from "../../state/useKitchen";
@@ -67,6 +68,140 @@ const TrashBins = ({
   );
 };
 
+/** Fixed horizontal plank that splits a tall single drawer into two zones. */
+const MidPlank = ({
+  width,
+  depth,
+  material,
+}: {
+  width: number;
+  depth: number;
+  material: Material;
+}) => (
+  <mesh material={material}>
+    <boxGeometry args={[width, mm(18), depth]} />
+  </mesh>
+);
+
+/** Shallow cutlery organizer that rides inside the top drawer. */
+const CutleryOrganizer = ({
+  width,
+  depth,
+}: {
+  width: number;
+  depth: number;
+}) => {
+  const trayH = mm(28);
+  const wall = mm(4);
+  const slots = 5;
+  const innerW = width - wall * 2;
+  const slotGap = mm(3);
+  const slotW = (innerW - slotGap * (slots - 1)) / slots;
+
+  return (
+    <group>
+      <mesh position={[0, 0, 0]}>
+        <boxGeometry args={[width, trayH, depth]} />
+        <meshStandardMaterial color="#d8d6d0" roughness={0.75} metalness={0} />
+      </mesh>
+      {Array.from({ length: slots - 1 }, (_, i) => {
+        const x = -innerW / 2 + slotW * (i + 1) + slotGap * i + slotGap / 2;
+        return (
+          <mesh key={i} position={[x, trayH * 0.15, 0]}>
+            <boxGeometry args={[wall, trayH * 0.7, depth - wall * 2]} />
+            <meshStandardMaterial
+              color="#c4c1b8"
+              roughness={0.8}
+              metalness={0}
+            />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+};
+
+/**
+ * Nested cutlery drawer — recessed in the parent tray until double-clicked;
+ * then it slides out on its own runners. Ignored by "Open all".
+ */
+const CutleryInnerDrawer = ({
+  moduleId,
+  parentDrawerId,
+  width,
+  depth,
+  parentHeight,
+  material,
+}: {
+  moduleId: string;
+  parentDrawerId: string;
+  width: number;
+  depth: number;
+  /** Parent tray height (same space the side walls use). */
+  parentHeight: number;
+  material: Material;
+}) => {
+  const toggleOpen = useKitchen((s) => s.toggleOpen);
+  const parentOpen = useKitchen((s) => {
+    const v = s.open[parentDrawerId];
+    if (v === false) return false;
+    if (v === true) return true;
+    return Boolean(s.open.__all);
+  });
+  const cutleryOpen = useKitchen((s) => s.open[moduleId] === true);
+  const pull = Math.min(depth * 0.55, mm(260));
+  // Own id only — not __all, not the parent drawer
+  const ref = useOpenTranslate(moduleId, pull, false);
+  const trayW = width * 0.92;
+  const trayD = Math.min(depth * 0.55, mm(280));
+  const wall = mm(12);
+  const h = mm(48);
+  const y = parentHeight / 2 - h / 2 - mm(4);
+  // Parked at the back of the parent tray while closed
+  const zParked = -depth / 2 + trayD / 2 + mm(8);
+
+  useEffect(() => {
+    if (!parentOpen && cutleryOpen) {
+      useKitchen.setState((s) => ({
+        open: { ...s.open, [moduleId]: false },
+      }));
+    }
+  }, [parentOpen, cutleryOpen, moduleId]);
+
+  return (
+    <group
+      position={[0, y, zParked]}
+      onClick={(e) => e.stopPropagation()}
+      onDoubleClick={(e) => {
+        e.stopPropagation();
+        if (!parentOpen) return;
+        toggleOpen(moduleId);
+      }}
+    >
+      <group ref={ref}>
+        <mesh position={[0, -h / 2 + mm(6), 0]} material={material}>
+          <boxGeometry args={[trayW, mm(10), trayD]} />
+        </mesh>
+        <mesh position={[-(trayW - wall) / 2, 0, 0]} material={material}>
+          <boxGeometry args={[wall, h, trayD]} />
+        </mesh>
+        <mesh position={[(trayW - wall) / 2, 0, 0]} material={material}>
+          <boxGeometry args={[wall, h, trayD]} />
+        </mesh>
+        <mesh position={[0, 0, -(trayD - wall) / 2]} material={material}>
+          <boxGeometry args={[trayW - wall * 2, h, wall]} />
+        </mesh>
+        <group position={[0, mm(4), 0]}>
+          <CutleryOrganizer
+            width={trayW - wall * 2.2}
+            depth={trayD - wall * 2.2}
+          />
+        </group>
+      </group>
+    </group>
+  );
+};
+
 /** Open-top drawer tray behind the front panel. */
 const DrawerTray = ({
   width,
@@ -74,21 +209,32 @@ const DrawerTray = ({
   depth,
   material,
   contents,
+  divider,
+  cutleryId,
+  parentDrawerId,
 }: {
   width: number;
   height: number;
   depth: number;
   material: Material;
   contents?: "trash";
+  divider?: "mid-plank";
+  /** When set, mounts a nested cutlery drawer with this open-state id. */
+  cutleryId?: string;
+  /** Parent drawer open-state id — cutlery only opens after this is open. */
+  parentDrawerId?: string;
 }) => {
   const wall = mm(16);
   const bottom = mm(12);
   const w = width * 0.9;
-  // Under-sink waste: keep the box low so it clears the bowl when sliding
+  // Under-sink waste: keep the box low so it clears the bowl when sliding.
+  // Cutlery insert needs full height so the tray sits under the worktop.
   const h =
     contents === "trash"
       ? Math.min(height, mm(400))
-      : Math.max(height * 0.72, mm(40));
+      : cutleryId
+        ? Math.max(height - mm(8), mm(40))
+        : Math.max(height * 0.72, mm(40));
   const d = depth;
   const z = -d / 2 - mm(2);
 
@@ -110,6 +256,25 @@ const DrawerTray = ({
       <mesh position={[0, 0, -(d - wall) / 2]} material={material}>
         <boxGeometry args={[w - wall * 2, h, wall]} />
       </mesh>
+      {divider === "mid-plank" && (
+        <group position={[0, 0, 0]}>
+          <MidPlank
+            width={w - wall * 2}
+            depth={d - wall}
+            material={material}
+          />
+        </group>
+      )}
+      {cutleryId && parentDrawerId && (
+        <CutleryInnerDrawer
+          moduleId={cutleryId}
+          parentDrawerId={parentDrawerId}
+          width={w - wall * 2}
+          depth={d - wall}
+          parentHeight={h}
+          material={material}
+        />
+      )}
       {contents === "trash" && (
         <TrashBins width={w - wall * 2.5} height={h} depth={d - wall * 2} />
       )}
@@ -200,6 +365,8 @@ const DrawerFront = ({
   drawerMaterial,
   selected,
   contents,
+  divider,
+  cutleryId,
 }: {
   moduleId: string;
   w: number;
@@ -210,6 +377,8 @@ const DrawerFront = ({
   drawerMaterial: Material;
   selected?: boolean;
   contents?: "trash";
+  divider?: "mid-plank";
+  cutleryId?: string;
 }) => {
   const carcassDepth = depth || 560;
   const pull = Math.min(mm(carcassDepth) * 0.65, mm(380));
@@ -235,8 +404,12 @@ const DrawerFront = ({
             depth={trayDepth}
             material={drawerMaterial}
             contents={contents}
+            divider={divider}
+            cutleryId={cutleryId}
+            parentDrawerId={moduleId}
           />
         </group>
+        {/* One face outside; mid-plank divider (if any) lives only in the tray */}
         <mesh position={[0, 0, mm(PANEL) / 2]} material={material}>
           <boxGeometry args={[w, dh, mm(PANEL)]} />
           {selected && <Outlines thickness={2} color="#4ea1ff" />}
@@ -339,6 +512,8 @@ export const Front = ({
     const total = splits.reduce((a, b) => a + b, 0);
     let cursor = 0;
     const contents = front.contents;
+    const divider = front.divider;
+    const insert = front.insert;
     return (
       <group
         onClick={(e) => {
@@ -352,6 +527,11 @@ export const Front = ({
           const y = cursor + slice / 2;
           cursor += slice;
           const drawerId = `${moduleId}-d${i}`;
+          // Cutlery lives in the top drawer only (first split from the bottom
+          // is i=0 — drawers stack bottom→top, so the upper one is last).
+          const isTop = i === splits.length - 1;
+          const cutleryId =
+            insert === "cutlery" && isTop ? `${drawerId}-cutlery` : undefined;
           return (
             <group
               key={i}
@@ -370,6 +550,8 @@ export const Front = ({
                 drawerMaterial={trayMaterial}
                 selected={selected}
                 contents={contents}
+                divider={divider}
+                cutleryId={cutleryId}
               />
             </group>
           );

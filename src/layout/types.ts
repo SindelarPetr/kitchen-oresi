@@ -11,6 +11,13 @@ import type {
   WindowTypeId,
 } from "../catalog";
 
+/** Registered kitchen arrangements — see `data/layouts`. */
+export type LayoutId =
+  | "double-column"
+  | "single-column"
+  | "split-columns"
+  | "reverse-split-columns";
+
 /** Named wall segments — room footprint may be non-rectangular. */
 export type WallId =
   | "north"
@@ -202,15 +209,29 @@ export type ResolvedScene = {
   dimensions: DimensionChain[];
 };
 
-export type GroupFinish = {
-  base: FinishId;
-  wall: FinishId;
-  tall: FinishId;
-};
+/** Finish buckets: `wall` = shallow mid uppers (320); `top` = deep ceiling cabinets. */
+export type FinishGroupKind = "base" | "wall" | "tall" | "top";
+
+export type GroupFinish = Record<FinishGroupKind, FinishId>;
 
 export type SinkMount = "over" | "under";
 
+/** Per-layout finishes / worktop — switching layouts keeps each look. */
+export type LayoutAppearance = {
+  groupFinish: GroupFinish;
+  overrides: Record<string, FinishId>;
+  cabinetInterior: InteriorId;
+  drawerInterior: InteriorId;
+  countertop: CountertopId;
+  backsplash: BacksplashId;
+  sinkMount: SinkMount;
+};
+
 export type KitchenConfig = {
+  /** Which arrangement from `data/layouts` is rendered. */
+  layoutId: LayoutId;
+  /** Saved appearance keyed by layout; active fields mirror the current one. */
+  appearances: Partial<Record<LayoutId, LayoutAppearance>>;
   groupFinish: GroupFinish;
   overrides: Record<string, FinishId>;
   /** Carcass insides. */

@@ -1,9 +1,9 @@
 import { APPLIANCES, CABINETS, COUNTERTOPS } from "../catalog";
 import { useResolvedScene } from "../layout/useResolvedScene";
-import type { ResolvedModule } from "../layout/types";
 import { useKitchen } from "../state/useKitchen";
 import { mm } from "../units";
 import { Appliance } from "../modules/Appliance";
+import { BaseApplianceHousing } from "../modules/BaseApplianceHousing";
 import { Cabinet } from "../modules/Cabinet";
 import { Hob } from "../modules/Hob";
 import { Hood } from "../modules/Hood";
@@ -28,6 +28,14 @@ export const Modules = () => {
           mod.catalogId === "tall-oven-600" ||
           Boolean(mod.fitted?.oven && mod.fitted?.microwave);
         const isFiller = mod.catalogId.startsWith("filler-");
+        // Single built-in in a housing cabinet (both together = oven column)
+        const builtIn = isOvenColumn
+          ? null
+          : mod.fitted?.oven
+            ? { id: mod.fitted.oven, kind: "oven" as const }
+            : mod.fitted?.microwave
+              ? { id: mod.fitted.microwave, kind: "microwave" as const }
+              : null;
 
         return (
           <group key={mod.id}>
@@ -73,37 +81,16 @@ export const Modules = () => {
                 )}
               </group>
             )}
-            {mod.fitted?.oven && !mod.fitted?.microwave && (
-              <OvenInHousing module={mod} ovenId={mod.fitted.oven} />
+            {builtIn && cab && (
+              <BaseApplianceHousing
+                module={mod}
+                applianceId={builtIn.id}
+                kind={builtIn.kind}
+              />
             )}
           </group>
         );
       })}
     </group>
   );
-};
-
-const OvenInHousing = ({
-  module,
-  ovenId,
-}: {
-  module: ResolvedModule;
-  ovenId: string;
-}) => {
-  const def = APPLIANCES[ovenId];
-  if (!def) return null;
-  const ovenModule: ResolvedModule = {
-    ...module,
-    id: `${module.id}-oven`,
-    catalogId: ovenId,
-    kind: "appliance",
-    size: def.size,
-    position: [
-      module.position[0],
-      module.position[1] + 100,
-      module.position[2],
-    ],
-    openable: def.openable,
-  };
-  return <Appliance module={ovenModule} />;
 };
