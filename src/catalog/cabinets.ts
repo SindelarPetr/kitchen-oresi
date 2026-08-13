@@ -1,4 +1,9 @@
-import { TALL_CARCASS_HEIGHT, TOP_CABINET_HEIGHT } from "../units";
+import {
+  FRIDGE_COLUMN_HEIGHT,
+  TALL_CARCASS_HEIGHT,
+  TOP_CABINET_HEIGHT,
+  WALL_CABINET_HEIGHT,
+} from "../units";
 
 export type FrontType =
   | "door"
@@ -50,6 +55,11 @@ export type CabinetDef = {
    * wall, so it butts the neighbouring run instead of stopping short.
    */
   cornerReturn?: number;
+  /**
+   * Which end of the run-local width the return leg sits on.
+   * Defaults to `"start"` (west end on the north-kitchen run).
+   */
+  cornerReturnSide?: "start" | "end";
 };
 
 export const CABINETS: Record<string, CabinetDef> = {
@@ -317,6 +327,22 @@ export const CABINETS: Record<string, CabinetDef> = {
     height: 720,
     front: { type: "door" },
   },
+  /**
+   * Full-height open wood corner shelves (mid + top) at the east end of the
+   * north-kitchen run — three L-planks, open front and side, no carcass.
+   */
+  "wall-open-corner-585": {
+    id: "wall-open-corner-585",
+    label: "Wall Open Corner 585",
+    kind: "wall",
+    width: 585,
+    depth: 320,
+    height: WALL_CABINET_HEIGHT + TOP_CABINET_HEIGHT,
+    front: { type: "open", shelves: 3 },
+    isCorner: true,
+    cornerReturn: 640,
+    cornerReturnSide: "end",
+  },
   "wall-door-900": {
     id: "wall-door-900",
     label: "Wall Door 900",
@@ -501,8 +527,8 @@ export const CABINETS: Record<string, CabinetDef> = {
     kind: "tall",
     width: 600,
     depth: 560,
-    // On the plinth up to the 2500 mm ceiling
-    height: TALL_CARCASS_HEIGHT,
+    // Stops under the ceiling top row; a deep top (560) sits above it
+    height: FRIDGE_COLUMN_HEIGHT,
     // Freezer below (~2/5), fridge above (~3/5) — cabinet-matched doors
     front: { type: "stackedDoors", splits: [2, 3] },
   },

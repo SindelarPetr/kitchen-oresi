@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { COUNTERTOPS } from "../catalog";
+import { MappedBoxGeometry } from "../materials/MappedBoxGeometry";
 import { useLaminateMaterial } from "../materials/useLaminateMaterial";
 import { useResolvedScene } from "../layout/useResolvedScene";
 import { useKitchen } from "../state/useKitchen";
@@ -9,7 +10,7 @@ import type { BacksplashId } from "../catalog";
 const CountertopMeshes = () => {
   const countertopId = useKitchen((s) => s.countertop);
   const ct = COUNTERTOPS[countertopId];
-  const material = useLaminateMaterial(countertopId, { repeatX: 2.4, repeatY: 1.2 });
+  const material = useLaminateMaterial(countertopId);
   const scene = useResolvedScene();
 
   return (
@@ -25,7 +26,7 @@ const CountertopMeshes = () => {
           rotation={[0, seg.rotationY, 0]}
           material={material}
         >
-          <boxGeometry
+          <MappedBoxGeometry
             args={[
               mm(seg.size.width),
               mm(ct?.thickness ?? seg.size.height),
@@ -60,10 +61,7 @@ const CountertopMeshes = () => {
 
 const BacksplashMeshes = () => {
   const backsplashId = useKitchen((s) => s.backsplash);
-  const material = useLaminateMaterial(backsplashId as BacksplashId, {
-    repeatX: 2.0,
-    repeatY: 1.6,
-  });
+  const material = useLaminateMaterial(backsplashId as BacksplashId);
   const scene = useResolvedScene();
 
   return (
@@ -79,7 +77,7 @@ const BacksplashMeshes = () => {
           rotation={[0, seg.rotationY, 0]}
           material={material}
         >
-          <boxGeometry
+          <MappedBoxGeometry
             args={[mm(seg.size.width), mm(seg.size.height), mm(seg.size.depth)]}
           />
         </mesh>

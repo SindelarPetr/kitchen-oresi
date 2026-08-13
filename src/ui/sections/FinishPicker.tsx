@@ -1,11 +1,16 @@
+import { useEffect, useState } from "react";
 import {
   BACKSPLASHES,
-  COLLECTION_FINISHES,
   COUNTERTOPS,
-  DOLTI_FINISHES,
+  FINISHES,
   INTERIORS,
-  type BacksplashId,
-  type CountertopId,
+  SINKS,
+  STUDIO_IDS,
+  STUDIOS,
+  countertopsForStudio,
+  finishesForFamily,
+  sinkFitsCabinet,
+  sinksForStudio,
   type FinishId,
   type InteriorId,
 } from "../../catalog";
@@ -13,14 +18,26 @@ import { useKitchen } from "../../state/useKitchen";
 import { useResolvedScene } from "../../layout/useResolvedScene";
 import { FinishSwatch } from "./FinishSwatch";
 import { Section } from "./Section";
-import { useState } from "react";
-
-type FinishTab = "dolti" | "collection";
 
 const INTERIOR_LIST = Object.values(INTERIORS) as (typeof INTERIORS)[InteriorId][];
 
+const studioLabelFor = (studio: string | undefined) =>
+  studio && studio in STUDIOS ? STUDIOS[studio as keyof typeof STUDIOS].label : null;
+
 export const FinishPicker = () => {
-  const [tab, setTab] = useState<FinishTab>("collection");
+  const preferredStudio = useKitchen((s) => s.preferredStudio);
+  const setPreferredStudio = useKitchen((s) => s.setPreferredStudio);
+  const [family, setFamily] = useState(
+    STUDIOS[preferredStudio].families[0]?.id ?? "collection",
+  );
+
+  useEffect(() => {
+    const families = STUDIOS[preferredStudio].families;
+    if (!families.some((f) => f.id === family)) {
+      setFamily(families[0].id);
+    }
+  }, [preferredStudio, family]);
+
   const groupFinish = useKitchen((s) => s.groupFinish);
   const selectedId = useKitchen((s) => s.selectedId);
   const overrides = useKitchen((s) => s.overrides);
@@ -37,6 +54,8 @@ export const FinishPicker = () => {
   const setBacksplash = useKitchen((s) => s.setBacksplash);
   const sinkMount = useKitchen((s) => s.sinkMount);
   const setSinkMount = useKitchen((s) => s.setSinkMount);
+  const sinkId = useKitchen((s) => s.sinkId);
+  const setSinkId = useKitchen((s) => s.setSinkId);
 
   const scene = useResolvedScene();
   const selected = scene.modules.find((m) => m.id === selectedId);
@@ -44,7 +63,6 @@ export const FinishPicker = () => {
     if (!selected) return "base" as const;
     if (selected.kind === "tall") return "tall" as const;
     if (selected.kind === "wall") {
-      // Deep ceiling cabinets (560) vs shallow mid-uppers (320)
       return selected.size.depth > 400 ? ("top" as const) : ("wall" as const);
     }
     return "base" as const;
@@ -53,28 +71,66 @@ export const FinishPicker = () => {
     ? (overrides[selectedId] ?? groupFinish[finishKind])
     : groupFinish.base;
 
-  const finishes = tab === "dolti" ? DOLTI_FINISHES : COLLECTION_FINISHES;
+  const studio = STUDIOS[preferredStudio];
+  const finishes = finishesForFamily(preferredStudio, family);
+  const tops = countertopsForStudio(preferredStudio);
+  const sinkModule = scene.modules.find((m) => m.cutout === "sink");
+  const sinkCabinetWidth = sinkModule?.size.width ?? 600;
+  const sinks = sinksForStudio(preferredStudio);
+
+  const ct = COUNTERTOPS[countertop];
+  const activeDoor = FINISHES[activeFinish];
+  const activeSink = SINKS.find((s) => s.id === sinkId);
+  const mixedDoor = studioLabelFor(activeDoor?.studio);
+  const mixedTop = studioLabelFor(ct?.studio);
+  const mixedSink = studioLabelFor(activeSink?.studio);
+  const mixedSplash = studioLabelFor(BACKSPLASHES[backsplash]?.studio);
+
+  const thicknessHint = ct?.nominalThickness
+    ? `Layout thickness 20 mm (IKEA ${ct.nominalThickness} mm in store)`
+    : "Layout thickness 20 mm so wall cabinets stay aligned";
 
   return (
     <>
+      {STUDIO_IDS.length > 1 && (
+        <Section
+          title="Kitchen studio"
+          action={
+            <div className="seg seg--compact">
+              {STUDIO_IDS.map((id) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={preferredStudio === id ? "seg-btn active" : "seg-btn"}
+                  onClick={() => setPreferredStudio(id)}
+                >
+                  {STUDIOS[id].label}
+                </button>
+              ))}
+            </div>
+          }
+        >
+          <p className="hint">
+            Showing {studio.label} only. Switch studio to browse the other
+            catalog.
+          </p>
+        </Section>
+      )}
+
       <Section
         title="Cabinet finish"
         action={
-          <div className="seg seg--compact">
-            <button
-              type="button"
-              className={tab === "dolti" ? "seg-btn active" : "seg-btn"}
-              onClick={() => setTab("dolti")}
-            >
-              Dolti
-            </button>
-            <button
-              type="button"
-              className={tab === "collection" ? "seg-btn active" : "seg-btn"}
-              onClick={() => setTab("collection")}
-            >
-              Collection
-            </button>
+          <div className="seg seg--compact seg--wrap">
+            {studio.families.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                className={family === f.id ? "seg-btn active" : "seg-btn"}
+                onClick={() => setFamily(f.id)}
+              >
+                {f.label}
+              </button>
+            ))}
           </div>
         }
       >
@@ -91,9 +147,8 @@ export const FinishPicker = () => {
           ))}
         </div>
         <p className="hint">
-          {selectedId
-            ? `Selected: ${finishes.find((f) => f.id === activeFinish)?.label ?? activeFinish}`
-            : `Active: ${COLLECTION_FINISHES.concat(DOLTI_FINISHES).find((f) => f.id === activeFinish)?.label ?? activeFinish}`}
+          {selectedId ? "Selected" : "Active"}: {activeDoor?.label ?? activeFinish}
+          {mixedDoor && mixedDoor !== studio.label ? ` · ${mixedDoor}` : ""}
         </p>
         {selectedId && overrides[selectedId] && (
           <button
@@ -163,23 +218,24 @@ export const FinishPicker = () => {
         <p className="hint">{INTERIORS[drawerInterior]?.label}</p>
       </Section>
 
-      <Section title="Countertop — 2 cm compact laminate">
-        <p className="hint">Oresi worktop decors · all 20 mm thick</p>
+      <Section title="Countertop">
+        <p className="hint">{thicknessHint}</p>
         <div className="swatch-grid swatch-grid--dense">
-          {(Object.values(COUNTERTOPS) as (typeof COUNTERTOPS)[CountertopId][]).map(
-            (c) => (
-              <FinishSwatch
-                key={c.id}
-                color={c.color}
-                image={c.map}
-                label={c.label}
-                selected={countertop === c.id}
-                onClick={() => setCountertop(c.id)}
-              />
-            ),
-          )}
+          {tops.map((c) => (
+            <FinishSwatch
+              key={c.id}
+              color={c.color}
+              image={c.map}
+              label={c.label}
+              selected={countertop === c.id}
+              onClick={() => setCountertop(c.id)}
+            />
+          ))}
         </div>
-        <p className="hint">{COUNTERTOPS[countertop]?.label}</p>
+        <p className="hint">
+          {ct?.label}
+          {mixedTop && mixedTop !== studio.label ? ` · ${mixedTop}` : ""}
+        </p>
         <div className="seg" style={{ marginTop: 8 }}>
           <button
             type="button"
@@ -198,12 +254,36 @@ export const FinishPicker = () => {
         </div>
       </Section>
 
-      <Section title="Backsplash / back wall">
-        <p className="hint">Same compact-laminate decor set as the worktop</p>
+      <Section title="Sink">
+        <p className="hint">
+          Fits this layout&apos;s {sinkCabinetWidth} mm sink bay. Wider bowls
+          stay listed but are disabled.
+        </p>
         <div className="swatch-grid swatch-grid--dense">
-          {(
-            Object.values(BACKSPLASHES) as (typeof BACKSPLASHES)[BacksplashId][]
-          ).map((c) => (
+          {sinks.map((s) => {
+            const fits = sinkFitsCabinet(s, sinkCabinetWidth);
+            return (
+              <FinishSwatch
+                key={s.id}
+                color={s.color}
+                label={fits ? s.label : `${s.label} (needs ${s.minCabinetWidthMm} mm)`}
+                selected={sinkId === s.id}
+                disabled={!fits}
+                onClick={() => fits && setSinkId(s.id)}
+              />
+            );
+          })}
+        </div>
+        <p className="hint">
+          {activeSink?.label ?? sinkId}
+          {mixedSink && mixedSink !== studio.label ? ` · ${mixedSink}` : ""}
+        </p>
+      </Section>
+
+      <Section title="Backsplash / back wall">
+        <p className="hint">Same decor set as the worktops</p>
+        <div className="swatch-grid swatch-grid--dense">
+          {tops.map((c) => (
             <FinishSwatch
               key={c.id}
               color={c.color}
@@ -214,7 +294,10 @@ export const FinishPicker = () => {
             />
           ))}
         </div>
-        <p className="hint">{BACKSPLASHES[backsplash]?.label}</p>
+        <p className="hint">
+          {BACKSPLASHES[backsplash]?.label}
+          {mixedSplash && mixedSplash !== studio.label ? ` · ${mixedSplash}` : ""}
+        </p>
         <button
           type="button"
           className="btn btn-sm"

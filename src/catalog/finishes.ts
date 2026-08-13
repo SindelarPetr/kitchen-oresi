@@ -1,4 +1,6 @@
-/** Oresi Dolti / Dolti Collection cabinet decors — https://oresi.cz/vzorniky/ */
+/** Cabinet decors — Oresi Dolti / Collection + IKEA METOD fronts. */
+import type { StudioId } from "./studios";
+
 export type FinishId =
   | "dolti-afriqa" |
   "dolti-antiqon" |
@@ -59,14 +61,38 @@ export type FinishId =
   "dc-forever-young-vysoky-lesk-porto" |
   "dc-fantasy-jilm-expressive" |
   "dc-big-picture-dub-country" |
-  "dc-piqtory-lava";
+  "dc-piqtory-lava" |
+  "ikea-voxtorp-matt-white" |
+  "ikea-voxtorp-high-gloss-white" |
+  "ikea-voxtorp-dark-grey" |
+  "ikea-voxtorp-high-gloss-dark-grey-brown" |
+  "ikea-voxtorp-oak-effect" |
+  "ikea-havstorp-beige" |
+  "ikea-havstorp-light-grey" |
+  "ikea-nickebo-matt-anthracite" |
+  "ikea-nickebo-matt-grey-green" |
+  "ikea-veddinge-white" |
+  "ikea-vallstena-white" |
+  "ikea-ringhult-high-gloss-white" |
+  "ikea-enkoping-white-wood" |
+  "ikea-askersund-light-ash" |
+  "ikea-sinarp-brown" |
+  "ikea-stensund-light-green" |
+  "ikea-bodbyn-off-white" |
+  "ikea-lerhyttan-blue" |
+  "ikea-lerhyttan-black-stained" |
+  "ikea-upplov-matt-dark-beige" |
+  "ikea-kallarp-high-gloss-dark-grey-green" |
+  "ikea-aspudden-light-grey" |
+  "ikea-forsbacka-oak";
 
-export type FinishKind = "dolti" | "collection";
+export type FinishFamily = string;
 
 export type Finish = {
   id: FinishId;
   label: string;
-  kind: FinishKind;
+  studio: StudioId;
+  family: string;
   color: string;
   /** Albedo map under /public */
   map?: string;
@@ -79,7 +105,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dolti-afriqa": {
     id: "dolti-afriqa",
     label: "Afriqa",
-    kind: "dolti",
+    studio: "oresi",
+    family: "dolti",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dolti-afriqa.webp",
     roughness: 0.45,
@@ -89,7 +116,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dolti-antiqon": {
     id: "dolti-antiqon",
     label: "Antiqon",
-    kind: "dolti",
+    studio: "oresi",
+    family: "dolti",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dolti-antiqon.png",
     roughness: 0.45,
@@ -99,7 +127,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dolti-artiqa": {
     id: "dolti-artiqa",
     label: "Artiqa",
-    kind: "dolti",
+    studio: "oresi",
+    family: "dolti",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dolti-artiqa.png",
     roughness: 0.45,
@@ -109,7 +138,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dolti-caribiq": {
     id: "dolti-caribiq",
     label: "Caribiq",
-    kind: "dolti",
+    studio: "oresi",
+    family: "dolti",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dolti-caribiq.png",
     roughness: 0.45,
@@ -119,7 +149,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dolti-classiq": {
     id: "dolti-classiq",
     label: "Classiq",
-    kind: "dolti",
+    studio: "oresi",
+    family: "dolti",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dolti-classiq.png",
     roughness: 0.45,
@@ -129,7 +160,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dolti-epiqa": {
     id: "dolti-epiqa",
     label: "Epiqa",
-    kind: "dolti",
+    studio: "oresi",
+    family: "dolti",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dolti-epiqa.png",
     roughness: 0.45,
@@ -139,7 +171,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dolti-iqony": {
     id: "dolti-iqony",
     label: "Iqony",
-    kind: "dolti",
+    studio: "oresi",
+    family: "dolti",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dolti-iqony.png",
     roughness: 0.45,
@@ -149,7 +182,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dolti-logiq": {
     id: "dolti-logiq",
     label: "Logiq",
-    kind: "dolti",
+    studio: "oresi",
+    family: "dolti",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dolti-logiq.webp",
     roughness: 0.45,
@@ -159,7 +193,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dolti-miqado": {
     id: "dolti-miqado",
     label: "Miqado",
-    kind: "dolti",
+    studio: "oresi",
+    family: "dolti",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dolti-miqado.webp",
     roughness: 0.45,
@@ -169,7 +204,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dolti-narviqa": {
     id: "dolti-narviqa",
     label: "Narviqa",
-    kind: "dolti",
+    studio: "oresi",
+    family: "dolti",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dolti-narviqa.webp",
     roughness: 0.45,
@@ -179,7 +215,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dolti-piqara": {
     id: "dolti-piqara",
     label: "Piqara",
-    kind: "dolti",
+    studio: "oresi",
+    family: "dolti",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dolti-piqara.webp",
     roughness: 0.45,
@@ -189,7 +226,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dolti-piqtory": {
     id: "dolti-piqtory",
     label: "Piqtory",
-    kind: "dolti",
+    studio: "oresi",
+    family: "dolti",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dolti-piqtory.png",
     roughness: 0.45,
@@ -199,7 +237,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dolti-romantiqa": {
     id: "dolti-romantiqa",
     label: "Romantiqa",
-    kind: "dolti",
+    studio: "oresi",
+    family: "dolti",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dolti-romantiqa.webp",
     roughness: 0.45,
@@ -209,7 +248,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dolti-tropiqa": {
     id: "dolti-tropiqa",
     label: "Tropiqa",
-    kind: "dolti",
+    studio: "oresi",
+    family: "dolti",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dolti-tropiqa.webp",
     roughness: 0.45,
@@ -219,7 +259,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dolti-viqtory": {
     id: "dolti-viqtory",
     label: "Viqtory",
-    kind: "dolti",
+    studio: "oresi",
+    family: "dolti",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dolti-viqtory.webp",
     roughness: 0.45,
@@ -229,7 +270,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-wood-point-dub-true-nature": {
     id: "dc-wood-point-dub-true-nature",
     label: "Wood point – Dub True Nature",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-wood-point-dub-true-nature.png",
     roughness: 0.45,
@@ -239,7 +281,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-glam-face-hawlit": {
     id: "dc-glam-face-hawlit",
     label: "Glam face – Hawlit",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-glam-face-hawlit.png",
     roughness: 0.45,
@@ -249,7 +292,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-big-picture-borovice-provence": {
     id: "dc-big-picture-borovice-provence",
     label: "Big picture – Borovice Provence",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-big-picture-borovice-provence.png",
     roughness: 0.45,
@@ -259,7 +303,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-silk-touch-city": {
     id: "dc-silk-touch-city",
     label: "Silk touch – City",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-silk-touch-city.png",
     roughness: 0.72,
@@ -269,7 +314,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-silk-touch-summer-cloud": {
     id: "dc-silk-touch-summer-cloud",
     label: "Silk touch – Summer Cloud",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-silk-touch-summer-cloud.png",
     roughness: 0.72,
@@ -279,7 +325,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-free-idea-dub-mara": {
     id: "dc-free-idea-dub-mara",
     label: "Free idea – Dub Mara",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-free-idea-dub-mara.png",
     roughness: 0.45,
@@ -289,7 +336,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-silk-touch-light-grey": {
     id: "dc-silk-touch-light-grey",
     label: "Silk touch – Light Grey",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-silk-touch-light-grey.png",
     roughness: 0.72,
@@ -299,7 +347,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-silk-touch-dark-ocean": {
     id: "dc-silk-touch-dark-ocean",
     label: "Silk touch – Dark Ocean",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-silk-touch-dark-ocean.png",
     roughness: 0.72,
@@ -309,7 +358,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-silk-touch-moss": {
     id: "dc-silk-touch-moss",
     label: "Silk touch – Moss",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-silk-touch-moss.png",
     roughness: 0.72,
@@ -319,7 +369,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-steel-art-silver-metal": {
     id: "dc-steel-art-silver-metal",
     label: "Steel art – Silver Metal",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-steel-art-silver-metal.png",
     roughness: 0.45,
@@ -329,7 +380,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-silk-touch-sakura": {
     id: "dc-silk-touch-sakura",
     label: "Silk touch – Sakura",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-silk-touch-sakura.webp",
     roughness: 0.72,
@@ -339,7 +391,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-silk-touch-bonsai": {
     id: "dc-silk-touch-bonsai",
     label: "Silk touch – Bonsai",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-silk-touch-bonsai.webp",
     roughness: 0.72,
@@ -349,7 +402,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-silk-touch-neapol": {
     id: "dc-silk-touch-neapol",
     label: "Silk touch – Neapol",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-silk-touch-neapol.webp",
     roughness: 0.72,
@@ -359,7 +413,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-silk-touch-ivory": {
     id: "dc-silk-touch-ivory",
     label: "Silk touch – Ivory",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-silk-touch-ivory.webp",
     roughness: 0.72,
@@ -369,7 +424,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-tree-talk-dub-strong-way": {
     id: "dc-tree-talk-dub-strong-way",
     label: "Tree talk – Dub Strong Way",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-tree-talk-dub-strong-way.webp",
     roughness: 0.45,
@@ -379,7 +435,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-tree-talk-borovice-patinovana": {
     id: "dc-tree-talk-borovice-patinovana",
     label: "Tree talk – Borovice Patinovana",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-tree-talk-borovice-patinovana.png",
     roughness: 0.45,
@@ -389,7 +446,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-glam-face-jaspis": {
     id: "dc-glam-face-jaspis",
     label: "Glam face – Jaspis",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-glam-face-jaspis.png",
     roughness: 0.45,
@@ -399,7 +457,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-wood-point-jedle-kontrast": {
     id: "dc-wood-point-jedle-kontrast",
     label: "Wood point – Jedle Kontrast",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-wood-point-jedle-kontrast.png",
     roughness: 0.45,
@@ -409,7 +468,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-wood-hit-cinsky-cisarsky-strom-svetly": {
     id: "dc-wood-hit-cinsky-cisarsky-strom-svetly",
     label: "Wood hit – Cinsky Cisarsky Strom Svetly",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-wood-hit-cinsky-cisarsky-strom-svetly.png",
     roughness: 0.45,
@@ -419,7 +479,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-wood-hit-cinsky-cisarsky-strom-tmavy": {
     id: "dc-wood-hit-cinsky-cisarsky-strom-tmavy",
     label: "Wood hit – Cinsky Cisarsky Strom Tmavy",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-wood-hit-cinsky-cisarsky-strom-tmavy.png",
     roughness: 0.45,
@@ -429,7 +490,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-wood-hit-dub-padana-belostny": {
     id: "dc-wood-hit-dub-padana-belostny",
     label: "Wood hit – Dub Padana Belostny",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-wood-hit-dub-padana-belostny.png",
     roughness: 0.45,
@@ -439,7 +501,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-wood-hit-dub-padana-opalovany": {
     id: "dc-wood-hit-dub-padana-opalovany",
     label: "Wood hit – Dub Padana Opalovany",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-wood-hit-dub-padana-opalovany.png",
     roughness: 0.45,
@@ -449,7 +512,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-velvet-star-sedy-supermat": {
     id: "dc-velvet-star-sedy-supermat",
     label: "Velvet star – Sedy Supermat",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-velvet-star-sedy-supermat.png",
     roughness: 0.72,
@@ -459,7 +523,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-velvet-star-cerny-supermat": {
     id: "dc-velvet-star-cerny-supermat",
     label: "Velvet star – Cerny Supermat",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-velvet-star-cerny-supermat.png",
     roughness: 0.72,
@@ -469,7 +534,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-tree-talk-dub-cortona": {
     id: "dc-tree-talk-dub-cortona",
     label: "Tree talk – Dub Cortona",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-tree-talk-dub-cortona.png",
     roughness: 0.45,
@@ -479,7 +545,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-magiq-cappuccino": {
     id: "dc-magiq-cappuccino",
     label: "Magiq Cappuccino",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-magiq-cappuccino.png",
     roughness: 0.72,
@@ -489,7 +556,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-steel-art-art-dekor-struktur": {
     id: "dc-steel-art-art-dekor-struktur",
     label: "Steel art – Art Dekor Struktur",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-steel-art-art-dekor-struktur.png",
     roughness: 0.45,
@@ -499,7 +567,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-magiq-arctic": {
     id: "dc-magiq-arctic",
     label: "Magiq Arctic",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-magiq-arctic.png",
     roughness: 0.72,
@@ -509,7 +578,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-tree-talk-dub-antik": {
     id: "dc-tree-talk-dub-antik",
     label: "Tree talk – Dub Antik",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-tree-talk-dub-antik.png",
     roughness: 0.45,
@@ -519,7 +589,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-tree-talk-akat-glamour": {
     id: "dc-tree-talk-akat-glamour",
     label: "Tree talk – Akat Glamour",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-tree-talk-akat-glamour.png",
     roughness: 0.45,
@@ -529,7 +600,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-steel-art-art-dekor-relief": {
     id: "dc-steel-art-art-dekor-relief",
     label: "Steel art – Art Dekor Relief",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-steel-art-art-dekor-relief.png",
     roughness: 0.45,
@@ -539,7 +611,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-steel-art-art-dekor-corten": {
     id: "dc-steel-art-art-dekor-corten",
     label: "Steel art – Art Dekor Corten",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-steel-art-art-dekor-corten.png",
     roughness: 0.45,
@@ -549,7 +622,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-silk-touch-hedvabny-mat-cappuccino": {
     id: "dc-silk-touch-hedvabny-mat-cappuccino",
     label: "Silk touch – Hedvabny Mat Cappuccino",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-silk-touch-hedvabny-mat-cappuccino.webp",
     roughness: 0.72,
@@ -559,7 +633,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-silk-touch-hedvabny-mat-sedy": {
     id: "dc-silk-touch-hedvabny-mat-sedy",
     label: "Silk touch – Hedvabny Mat Sedy",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-silk-touch-hedvabny-mat-sedy.webp",
     roughness: 0.72,
@@ -569,7 +644,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-tree-talk-dub-craft-sedy": {
     id: "dc-tree-talk-dub-craft-sedy",
     label: "Tree talk – Dub Craft Sedy",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-tree-talk-dub-craft-sedy.webp",
     roughness: 0.45,
@@ -579,9 +655,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-chocolate-day-bily-hedvabny-mat": {
     id: "dc-chocolate-day-bily-hedvabny-mat",
     label: "Chocolate day – Bily Hedvabny Mat",
-    kind: "collection",
-    // Swatch photo is a routed frame door, so it would bake a fake panel into
-    // every front — this decor is a plain white, rendered from colour instead.
+    studio: "oresi",
+    family: "collection",
     color: "#f3f3f1",
     roughness: 0.72,
     clearcoat: 0,
@@ -590,7 +665,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-wood-point-borovice-akcent": {
     id: "dc-wood-point-borovice-akcent",
     label: "Wood point – Borovice Akcent",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-wood-point-borovice-akcent.png",
     roughness: 0.45,
@@ -600,7 +676,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-forever-young-vysoky-lesk-lemon": {
     id: "dc-forever-young-vysoky-lesk-lemon",
     label: "Forever young – Vysoky Lesk Lemon",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-forever-young-vysoky-lesk-lemon.png",
     roughness: 0.12,
@@ -610,7 +687,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-gray-cat-sedy-lesk": {
     id: "dc-gray-cat-sedy-lesk",
     label: "Gray cat – Sedy Lesk",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-gray-cat-sedy-lesk.webp",
     roughness: 0.12,
@@ -620,7 +698,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-art-beton-chromix-stribrny": {
     id: "dc-art-beton-chromix-stribrny",
     label: "Art beton – Chromix Stribrny",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-art-beton-chromix-stribrny.webp",
     roughness: 0.45,
@@ -630,7 +709,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-magiq-magnolie": {
     id: "dc-magiq-magnolie",
     label: "Magiq Magnolie",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-magiq-magnolie.png",
     roughness: 0.72,
@@ -640,7 +720,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-forever-young-vysoky-lesk-porto": {
     id: "dc-forever-young-vysoky-lesk-porto",
     label: "Forever young – Vysoky Lesk Porto",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-forever-young-vysoky-lesk-porto.png",
     roughness: 0.12,
@@ -650,7 +731,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-fantasy-jilm-expressive": {
     id: "dc-fantasy-jilm-expressive",
     label: "Fantasy – Jilm Expressive",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-fantasy-jilm-expressive.png",
     roughness: 0.45,
@@ -660,7 +742,8 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-big-picture-dub-country": {
     id: "dc-big-picture-dub-country",
     label: "Big picture – Dub Country",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-big-picture-dub-country.png",
     roughness: 0.45,
@@ -670,16 +753,257 @@ export const FINISHES: Record<FinishId, Finish> = {
   "dc-piqtory-lava": {
     id: "dc-piqtory-lava",
     label: "Piqtory Lava",
-    kind: "collection",
+    studio: "oresi",
+    family: "collection",
     color: "#ffffff",
     map: "/textures/oresi/cabinets/dc-piqtory-lava.png",
     roughness: 0.45,
     clearcoat: 0,
     clearcoatRoughness: 1,
   },
+  "ikea-voxtorp-matt-white": {
+    id: "ikea-voxtorp-matt-white",
+    label: "VOXTORP matt white",
+    studio: "ikea",
+    family: "voxtorp",
+    color: "#F1F0EA",
+    roughness: 0.7,
+    clearcoat: 0,
+    clearcoatRoughness: 1,
+  },
+  "ikea-voxtorp-high-gloss-white": {
+    id: "ikea-voxtorp-high-gloss-white",
+    label: "VOXTORP high-gloss white",
+    studio: "ikea",
+    family: "voxtorp",
+    color: "#F7F7F5",
+    roughness: 0.08,
+    clearcoat: 0.9,
+    clearcoatRoughness: 0.05,
+  },
+  "ikea-voxtorp-dark-grey": {
+    id: "ikea-voxtorp-dark-grey",
+    label: "VOXTORP dark grey",
+    studio: "ikea",
+    family: "voxtorp",
+    color: "#4A4A4A",
+    roughness: 0.7,
+    clearcoat: 0,
+    clearcoatRoughness: 1,
+  },
+  "ikea-voxtorp-high-gloss-dark-grey-brown": {
+    id: "ikea-voxtorp-high-gloss-dark-grey-brown",
+    label: "VOXTORP high-gloss dark grey-brown",
+    studio: "ikea",
+    family: "voxtorp",
+    color: "#3A322C",
+    roughness: 0.08,
+    clearcoat: 0.9,
+    clearcoatRoughness: 0.05,
+  },
+  "ikea-voxtorp-oak-effect": {
+    id: "ikea-voxtorp-oak-effect",
+    label: "VOXTORP oak effect",
+    studio: "ikea",
+    family: "voxtorp",
+    color: "#ffffff",
+    map: "/textures/ikea/countertops/ikea-karlby-oak.jpg",
+    roughness: 0.55,
+    clearcoat: 0,
+    clearcoatRoughness: 1,
+  },
+  "ikea-havstorp-beige": {
+    id: "ikea-havstorp-beige",
+    label: "HAVSTORP beige",
+    studio: "ikea",
+    family: "havstorp",
+    color: "#C5B9A8",
+    roughness: 0.7,
+    clearcoat: 0,
+    clearcoatRoughness: 1,
+  },
+  "ikea-havstorp-light-grey": {
+    id: "ikea-havstorp-light-grey",
+    label: "HAVSTORP light grey",
+    studio: "ikea",
+    family: "havstorp",
+    color: "#A9A9A7",
+    roughness: 0.7,
+    clearcoat: 0,
+    clearcoatRoughness: 1,
+  },
+  "ikea-nickebo-matt-anthracite": {
+    id: "ikea-nickebo-matt-anthracite",
+    label: "NICKEBO matt anthracite",
+    studio: "ikea",
+    family: "nickebo",
+    color: "#3A3A3A",
+    roughness: 0.7,
+    clearcoat: 0,
+    clearcoatRoughness: 1,
+  },
+  "ikea-nickebo-matt-grey-green": {
+    id: "ikea-nickebo-matt-grey-green",
+    label: "NICKEBO matt grey-green",
+    studio: "ikea",
+    family: "nickebo",
+    color: "#5C6B63",
+    roughness: 0.7,
+    clearcoat: 0,
+    clearcoatRoughness: 1,
+  },
+  "ikea-veddinge-white": {
+    id: "ikea-veddinge-white",
+    label: "VEDDINGE white",
+    studio: "ikea",
+    family: "veddinge",
+    color: "#F5F5F3",
+    roughness: 0.45,
+    clearcoat: 0,
+    clearcoatRoughness: 1,
+  },
+  "ikea-vallstena-white": {
+    id: "ikea-vallstena-white",
+    label: "VALLSTENA white",
+    studio: "ikea",
+    family: "vallstena",
+    color: "#FAFAFA",
+    roughness: 0.45,
+    clearcoat: 0,
+    clearcoatRoughness: 1,
+  },
+  "ikea-ringhult-high-gloss-white": {
+    id: "ikea-ringhult-high-gloss-white",
+    label: "RINGHULT high-gloss white",
+    studio: "ikea",
+    family: "ringhult",
+    color: "#FFFFFF",
+    roughness: 0.08,
+    clearcoat: 0.9,
+    clearcoatRoughness: 0.05,
+  },
+  "ikea-enkoping-white-wood": {
+    id: "ikea-enkoping-white-wood",
+    label: "ENKÖPING white wood effect",
+    studio: "ikea",
+    family: "enkoping",
+    color: "#ffffff",
+    map: "/textures/ikea/countertops/ikea-ekbacken-plywood.jpg",
+    roughness: 0.55,
+    clearcoat: 0,
+    clearcoatRoughness: 1,
+  },
+  "ikea-askersund-light-ash": {
+    id: "ikea-askersund-light-ash",
+    label: "ASKERSUND light ash effect",
+    studio: "ikea",
+    family: "askersund",
+    color: "#ffffff",
+    map: "/textures/ikea/countertops/ikea-ekbacken-ash.jpg",
+    roughness: 0.55,
+    clearcoat: 0,
+    clearcoatRoughness: 1,
+  },
+  "ikea-sinarp-brown": {
+    id: "ikea-sinarp-brown",
+    label: "SINARP brown",
+    studio: "ikea",
+    family: "sinarp",
+    color: "#4A3728",
+    roughness: 0.45,
+    clearcoat: 0,
+    clearcoatRoughness: 1,
+  },
+  "ikea-stensund-light-green": {
+    id: "ikea-stensund-light-green",
+    label: "STENSUND light green",
+    studio: "ikea",
+    family: "stensund",
+    color: "#A8B89A",
+    roughness: 0.45,
+    clearcoat: 0,
+    clearcoatRoughness: 1,
+  },
+  "ikea-bodbyn-off-white": {
+    id: "ikea-bodbyn-off-white",
+    label: "BODBYN off-white",
+    studio: "ikea",
+    family: "bodbyn",
+    color: "#F3EFE6",
+    roughness: 0.45,
+    clearcoat: 0,
+    clearcoatRoughness: 1,
+  },
+  "ikea-lerhyttan-blue": {
+    id: "ikea-lerhyttan-blue",
+    label: "LERHYTTAN blue",
+    studio: "ikea",
+    family: "lerhyttan",
+    color: "#3D5A7C",
+    roughness: 0.45,
+    clearcoat: 0,
+    clearcoatRoughness: 1,
+  },
+  "ikea-lerhyttan-black-stained": {
+    id: "ikea-lerhyttan-black-stained",
+    label: "LERHYTTAN black stained",
+    studio: "ikea",
+    family: "lerhyttan",
+    color: "#2A2A2A",
+    roughness: 0.45,
+    clearcoat: 0,
+    clearcoatRoughness: 1,
+  },
+  "ikea-upplov-matt-dark-beige": {
+    id: "ikea-upplov-matt-dark-beige",
+    label: "UPPLÖV matt dark beige",
+    studio: "ikea",
+    family: "upplov",
+    color: "#9C8B73",
+    roughness: 0.7,
+    clearcoat: 0,
+    clearcoatRoughness: 1,
+  },
+  "ikea-kallarp-high-gloss-dark-grey-green": {
+    id: "ikea-kallarp-high-gloss-dark-grey-green",
+    label: "KALLARP high-gloss dark grey-green",
+    studio: "ikea",
+    family: "kallarp",
+    color: "#1A4A3A",
+    roughness: 0.08,
+    clearcoat: 0.9,
+    clearcoatRoughness: 0.05,
+  },
+  "ikea-aspudden-light-grey": {
+    id: "ikea-aspudden-light-grey",
+    label: "ASPUDDEN light grey",
+    studio: "ikea",
+    family: "aspudden",
+    color: "#C5C5C5",
+    roughness: 0.45,
+    clearcoat: 0,
+    clearcoatRoughness: 1,
+  },
+  "ikea-forsbacka-oak": {
+    id: "ikea-forsbacka-oak",
+    label: "FORSBACKA oak",
+    studio: "ikea",
+    family: "forsbacka",
+    color: "#ffffff",
+    map: "/textures/ikea/countertops/ikea-karlby-oak.jpg",
+    roughness: 0.55,
+    clearcoat: 0,
+    clearcoatRoughness: 1,
+  },
 };
 
-export const DOLTI_FINISHES = Object.values(FINISHES).filter((f) => f.kind === "dolti");
-export const COLLECTION_FINISHES = Object.values(FINISHES).filter(
-  (f) => f.kind === "collection",
-);
+export const finishesForStudio = (studio: StudioId) =>
+  Object.values(FINISHES).filter((f) => f.studio === studio);
+
+export const finishesForFamily = (studio: StudioId, family: string) =>
+  finishesForStudio(studio).filter((f) => f.family === family);
+
+/** @deprecated Use finishesForFamily("oresi", "dolti") */
+export const DOLTI_FINISHES = finishesForFamily("oresi", "dolti");
+/** @deprecated Use finishesForFamily("oresi", "collection") */
+export const COLLECTION_FINISHES = finishesForFamily("oresi", "collection");

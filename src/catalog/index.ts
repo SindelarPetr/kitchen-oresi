@@ -1,3 +1,4 @@
+export * from "./studios";
 export * from "./finishes";
 export * from "./interiors";
 export * from "./countertops";

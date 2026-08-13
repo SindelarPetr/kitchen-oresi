@@ -81,7 +81,6 @@ const makeFrameGeo = (
     bevelSegments: 2,
     curveSegments: 12,
   });
-  // Extrude goes +Z; tip down into the cabinet (−Y)
   geo.translate(0, 0, -depth);
   geo.rotateX(-Math.PI / 2);
   return geo;
@@ -98,7 +97,6 @@ const makeFloorGeo = (
   const shape = new Shape();
   roundedRectCCW(shape, -w / 2, -d / 2, w, d, cornerR);
   const drain = new Path();
-  // CW circle for hole
   const segments = 24;
   for (let i = 0; i <= segments; i++) {
     const a = -(i / segments) * Math.PI * 2;
@@ -118,100 +116,181 @@ const makeFloorGeo = (
   return geo;
 };
 
+const sinkMaterials = (
+  material: string | undefined,
+  color: string,
+): { body: MeshPhysicalMaterial; drain: MeshPhysicalMaterial } => {
+  if (material === "ceramic") {
+    return {
+      body: new MeshPhysicalMaterial({
+        color,
+        metalness: 0.02,
+        roughness: 0.28,
+        clearcoat: 0.55,
+        clearcoatRoughness: 0.2,
+        envMapIntensity: 0.7,
+      }),
+      drain: new MeshPhysicalMaterial({
+        color: "#9aa1a9",
+        metalness: 0.94,
+        roughness: 0.38,
+      }),
+    };
+  }
+  if (material === "quartz") {
+    return {
+      body: new MeshPhysicalMaterial({
+        color,
+        metalness: 0.04,
+        roughness: 0.42,
+        clearcoat: 0.15,
+        clearcoatRoughness: 0.4,
+        envMapIntensity: 0.55,
+      }),
+      drain: new MeshPhysicalMaterial({
+        color: "#6a6e74",
+        metalness: 0.9,
+        roughness: 0.4,
+      }),
+    };
+  }
+  return {
+    body: new MeshPhysicalMaterial({
+      color: color || "#c9ced4",
+      metalness: 0.97,
+      roughness: 0.2,
+      envMapIntensity: 1.2,
+      clearcoat: 0.2,
+      clearcoatRoughness: 0.3,
+    }),
+    drain: new MeshPhysicalMaterial({
+      color: "#9aa1a9",
+      metalness: 0.94,
+      roughness: 0.38,
+      envMapIntensity: 0.95,
+    }),
+  };
+};
+
+type BowlGeo = {
+  bowlW: number;
+  bowlD: number;
+  bowlH: number;
+  rim: number;
+  drainR: number;
+  drainZ: number;
+  walls: BufferGeometry;
+  floor: BufferGeometry;
+  flange: BufferGeometry | null;
+};
+
+const makeBowl = (
+  bowlW: number,
+  bowlD: number,
+  bowlH: number,
+  mount: "over" | "under",
+): BowlGeo => {
+  const wall = mm(16);
+  const rim = mm(mount === "over" ? 30 : 10);
+  const cornerR = mm(30);
+  const drainR = mm(42);
+  const drainZ = bowlD * 0.1;
+  const innerW = bowlW - wall * 2;
+  const innerD = bowlD - wall * 2;
+  return {
+    bowlW,
+    bowlD,
+    bowlH,
+    rim,
+    drainR,
+    drainZ,
+    walls: makeFrameGeo(bowlW, bowlD, innerW, innerD, bowlH, cornerR),
+    floor: makeFloorGeo(innerW, innerD, mm(3), cornerR * 0.55, drainR, drainZ),
+    flange:
+      mount === "over"
+        ? makeFrameGeo(
+            bowlW + rim * 2,
+            bowlD + rim * 2,
+            bowlW - mm(2),
+            bowlD - mm(2),
+            mm(7),
+            cornerR + mm(8),
+          )
+        : null,
+  };
+};
+
+const BowlMeshes = ({
+  geo,
+  body,
+  drain,
+}: {
+  geo: BowlGeo;
+  body: MeshPhysicalMaterial;
+  drain: MeshPhysicalMaterial;
+}) => (
+  <group>
+    {geo.flange && <mesh geometry={geo.flange} material={body} />}
+    <mesh geometry={geo.walls} material={body} />
+    <mesh geometry={geo.floor} material={body} position={[0, -geo.bowlH, 0]} />
+    <mesh
+      position={[0, -geo.bowlH + mm(1.5), geo.drainZ]}
+      rotation={[-Math.PI / 2, 0, 0]}
+      material={drain}
+    >
+      <cylinderGeometry args={[geo.drainR * 0.95, geo.drainR * 0.95, mm(3), 24]} />
+    </mesh>
+    <mesh position={[0, -geo.bowlH - mm(10), geo.drainZ]} material={drain}>
+      <cylinderGeometry args={[mm(20), mm(18), mm(20), 16]} />
+    </mesh>
+  </group>
+);
+
 export const Sink = ({ module, sinkId }: Props) => {
   const def = APPLIANCES[sinkId];
   const mount = useKitchen((s) => s.sinkMount);
   const countertopId = useKitchen((s) => s.countertop);
 
-  const steel = useMemo(
-    () =>
-      new MeshPhysicalMaterial({
-        color: "#c9ced4",
-        metalness: 0.97,
-        roughness: 0.2,
-        envMapIntensity: 1.2,
-        clearcoat: 0.2,
-        clearcoatRoughness: 0.3,
-      }),
-    [],
-  );
-
-  const steelBrushed = useMemo(
-    () =>
-      new MeshPhysicalMaterial({
-        color: "#9aa1a9",
-        metalness: 0.94,
-        roughness: 0.38,
-        envMapIntensity: 0.95,
-      }),
-    [],
+  const mats = useMemo(
+    () => sinkMaterials(def?.sinkMaterial, def?.color ?? "#c9ced4"),
+    [def],
   );
 
   const built = useMemo(() => {
     if (!def) return null;
-    const bowlW = mm(def.size.width);
+    const bowls = def.bowls === 2 ? 2 : 1;
+    const gap = mm(24);
+    const overallW = mm(def.size.width);
     const bowlD = mm(def.size.depth);
-    const bowlH = mm(Math.min(def.size.height, 180));
-    const wall = mm(16);
-    const rim = mm(mount === "over" ? 30 : 10);
-    const cornerR = mm(30);
-    const drainR = mm(42);
-    const drainZ = bowlD * 0.1;
-    const innerW = bowlW - wall * 2;
-    const innerD = bowlD - wall * 2;
-
-    return {
-      bowlW,
-      bowlD,
-      bowlH,
-      rim,
-      drainR,
-      drainZ,
-      walls: makeFrameGeo(bowlW, bowlD, innerW, innerD, bowlH, cornerR),
-      floor: makeFloorGeo(innerW, innerD, mm(3), cornerR * 0.55, drainR, drainZ),
-      flange:
-        mount === "over"
-          ? makeFrameGeo(
-              bowlW + rim * 2,
-              bowlD + rim * 2,
-              bowlW - mm(2),
-              bowlD - mm(2),
-              mm(7),
-              cornerR + mm(8),
-            )
-          : null,
-    };
+    const bowlH = mm(Math.min(def.size.height, 200));
+    const bowlW = bowls === 2 ? (overallW - gap) / 2 : overallW;
+    const bowl = makeBowl(bowlW, bowlD, bowlH, mount);
+    return { bowls, gap, bowlW, bowl };
   }, [def, mount]);
 
   if (!def || !built) return null;
 
   const ct = mm(COUNTERTOPS[countertopId]?.thickness ?? 40);
   const carcassTop = mm(module.size.height);
-  // Undermount: rim under the worktop; overmount: flange on the deck
   const rimY = mount === "over" ? carcassTop + ct : carcassTop;
-  const { bowlH, drainR, drainZ, walls, floor, flange } = built;
-
-  const bowlZ = mm(
-    sinkBowlCenterZ(module.size.depth, def.size.depth),
-  );
+  const bowlZ = mm(sinkBowlCenterZ(module.size.depth, def.size.depth));
+  const { bowls, gap, bowlW, bowl } = built;
+  const offset = bowls === 2 ? (bowlW + gap) / 2 : 0;
 
   return (
     <group position={[0, rimY, bowlZ]}>
-      {flange && <mesh geometry={flange} material={steel} />}
-      <mesh geometry={walls} material={steel} />
-      <mesh geometry={floor} material={steel} position={[0, -bowlH, 0]} />
-      {/* Drain grid */}
-      <mesh
-        position={[0, -bowlH + mm(1.5), drainZ]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        material={steelBrushed}
-      >
-        <cylinderGeometry args={[drainR * 0.95, drainR * 0.95, mm(3), 24]} />
-      </mesh>
-      {/* Drain cup */}
-      <mesh position={[0, -bowlH - mm(10), drainZ]} material={steelBrushed}>
-        <cylinderGeometry args={[mm(20), mm(18), mm(20), 16]} />
-      </mesh>
+      {bowls === 1 ? (
+        <BowlMeshes geo={bowl} body={mats.body} drain={mats.drain} />
+      ) : (
+        <>
+          <group position={[-offset, 0, 0]}>
+            <BowlMeshes geo={bowl} body={mats.body} drain={mats.drain} />
+          </group>
+          <group position={[offset, 0, 0]}>
+            <BowlMeshes geo={bowl} body={mats.body} drain={mats.drain} />
+          </group>
+        </>
+      )}
     </group>
   );
 };

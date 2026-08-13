@@ -7,6 +7,7 @@ import type {
   InteriorId,
   LightFittingId,
   OpenableSpec,
+  StudioId,
   TempK,
   WindowTypeId,
 } from "../catalog";
@@ -105,6 +106,8 @@ export type ModulePlacement = {
   integrated?: boolean;
   /** Empty space before this module along the run, in mm (e.g. window gap). */
   gapBefore?: number;
+  /** Optional per-module finish (e.g. wood open shelf accent). */
+  finish?: FinishId;
 };
 
 export type RunDef = {
@@ -154,6 +157,8 @@ export type ResolvedModule = {
   integrated?: boolean;
   isCorner?: boolean;
   cutout?: "sink" | "hob";
+  /** Layout-baked finish override (wins over group / picker overrides). */
+  finishId?: FinishId;
   /** Omit carcass top — stacked under a top-row wall cabinet. */
   carcassOpenTop?: boolean;
   /** Omit carcass bottom — stacked on an upper-row wall cabinet. */
@@ -225,6 +230,7 @@ export type LayoutAppearance = {
   countertop: CountertopId;
   backsplash: BacksplashId;
   sinkMount: SinkMount;
+  sinkId: string;
 };
 
 export type KitchenConfig = {
@@ -241,6 +247,8 @@ export type KitchenConfig = {
   countertop: CountertopId;
   backsplash: BacksplashId;
   sinkMount: SinkMount;
+  sinkId: string;
+  preferredStudio: StudioId;
   handle: HandleId;
   circuits: Record<string, { on: boolean; tempK: TempK }>;
   open: Record<string, boolean>;

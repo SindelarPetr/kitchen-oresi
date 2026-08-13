@@ -275,6 +275,23 @@ body,
   box-shadow: 0 0 0 2px rgb(78 161 255 / 35%);
 }
 
+.swatch--disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.seg--wrap {
+  flex-wrap: wrap;
+  max-width: 220px;
+  justify-content: flex-end;
+}
+
+.studio-group-label {
+  margin: 8px 0 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
 .seg {
   display: flex;
   background: var(--panel-2);

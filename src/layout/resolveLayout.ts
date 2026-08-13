@@ -53,11 +53,24 @@ const moduleDepth = (placement: ModulePlacement): number => {
   return 560;
 };
 
+const applyFittedSink = (
+  fitted: ModulePlacement["fitted"] | undefined,
+  cabinetWidth: number,
+  sinkOverride?: string,
+): ModulePlacement["fitted"] => {
+  if (!fitted?.sink || !sinkOverride) return fitted;
+  const next = APPLIANCES[sinkOverride];
+  if (!next?.bowls) return fitted;
+  if ((next.minCabinetWidthMm ?? 0) > cabinetWidth) return fitted;
+  return { ...fitted, sink: sinkOverride };
+};
+
 const resolveRunModules = (
   run: RunDef,
   row: "base" | "upper" | "top",
   items: ModulePlacement[],
   yBottom: number,
+  sinkOverride?: string,
 ): ResolvedModule[] => {
   const frame = wallFrame(run.wall);
   let cursor = run.offset;
@@ -124,10 +137,11 @@ const resolveRunModules = (
       rotationY: frame.rotationY,
       size: { width, depth, height },
       openable,
-      fitted: placement.fitted,
+      fitted: applyFittedSink(placement.fitted, width, sinkOverride),
       integrated: placement.integrated,
       isCorner: cab?.isCorner,
       cutout: cab?.cutout,
+      finishId: placement.finish,
     });
 
     cursor += width;
@@ -163,6 +177,10 @@ const openStackedWallCavities = (
       const overlap = Math.min(us.end, ts.end) - Math.max(us.start, ts.start);
       if (overlap < Math.min(us.width, ts.width) * 0.5) continue;
       if (top[j].size.depth > upper[i].size.depth + 1) continue;
+      // Open shelves keep their own cavity — don't merge a door strip into them
+      const uFront = CABINETS[upper[i].catalogId]?.front.type;
+      const tFront = CABINETS[top[j].catalogId]?.front.type;
+      if (uFront === "open" || tFront === "open" || tFront === "none") continue;
       upper[i].carcassOpenTop = true;
       upper[i].stackExtraHeight = top[j].size.height;
       top[j].carcassOpenBottom = true;
@@ -186,13 +204,17 @@ const runLocalSpans = (run: RunDef, row: "base" | "upper" | "top") => {
 type LocalRect = { x: number; z: number; w: number; d: number };
 
 /** Sink / hob cutouts in a run's local coordinates (X along wall, Z outward). */
-const runCutoutRects = (run: RunDef): LocalRect[] => {
+const runCutoutRects = (run: RunDef, sinkOverride?: string): LocalRect[] => {
   const holes: LocalRect[] = [];
   for (const span of runLocalSpans(run, "base")) {
     const cab = CABINETS[span.placement.catalog];
     if (!cab) continue;
     if (cab.cutout === "sink") {
-      const sinkId = span.placement.fitted?.sink;
+      const sinkId = applyFittedSink(
+        span.placement.fitted,
+        span.width,
+        sinkOverride,
+      )?.sink;
       const sink = sinkId ? APPLIANCES[sinkId] : undefined;
       const bowlW = Math.min(sink?.size.width ?? 480, span.width - 80);
       const bowlD = sink?.size.depth ?? 400;
@@ -260,10 +282,13 @@ const worldRectToLocal = (runWall: RunDef["wall"], world: LocalRect): LocalRect 
 };
 
 /** All appliance cutouts in world XZ — used so L-returns can't cover another run's sink/hob. */
-const collectWorldCutouts = (kitchen: KitchenLayout): LocalRect[] => {
+const collectWorldCutouts = (
+  kitchen: KitchenLayout,
+  sinkOverride?: string,
+): LocalRect[] => {
   const out: LocalRect[] = [];
   for (const run of kitchen.runs) {
-    for (const local of runCutoutRects(run)) {
+    for (const local of runCutoutRects(run, sinkOverride)) {
       out.push(localRectToWorld(run.wall, local));
     }
   }
@@ -578,26 +603,35 @@ export const resolveLayout = (
   room: RoomDef = ROOM,
   kitchen: KitchenLayout = KITCHEN,
   lighting: LightingPlan = LIGHTING,
+  opts?: { sinkId?: string },
 ): ResolvedScene => {
   const modules: ResolvedModule[] = [];
   const countertops: BoxSegment[] = [];
   const plinths: BoxSegment[] = [];
   const backsplashes: BoxSegment[] = [];
-  const worldCutouts = collectWorldCutouts(kitchen);
+  const worldCutouts = collectWorldCutouts(kitchen, opts?.sinkId);
 
   for (const run of kitchen.runs) {
-    const base = resolveRunModules(run, "base", run.base, PLINTH_HEIGHT);
+    const base = resolveRunModules(
+      run,
+      "base",
+      run.base,
+      PLINTH_HEIGHT,
+      opts?.sinkId,
+    );
     const upper = resolveRunModules(
       run,
       "upper",
       run.upper ?? [],
       WALL_CABINET_BOTTOM,
+      opts?.sinkId,
     );
     const top = resolveRunModules(
       run,
       "top",
       run.top ?? [],
       TOP_CABINET_BOTTOM,
+      opts?.sinkId,
     );
     openStackedWallCavities(run, upper, top);
     modules.push(...base, ...upper, ...top);

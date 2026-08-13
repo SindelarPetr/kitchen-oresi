@@ -39,8 +39,8 @@ export const SINGLE_COLUMN: KitchenLayout = {
         },
         { catalog: "base-dishwasher-600" },
       ],
-      // Skip filler + fridge (615); 800+1200+600+400 = 3000 → ends at 3615.
-      // The 1200 is centred on the sink (2015). Corner kiss with north uppers.
+      // No mid-upper over fridge — only a deep top (560 = fridge depth).
+      // Skip filler + fridge (615) for mid row; 1200 centred on the sink.
       upper: [
         { catalog: "wall-door-800", gapBefore: 615 },
         { catalog: "wall-door-1200" },
@@ -48,7 +48,8 @@ export const SINGLE_COLUMN: KitchenLayout = {
         { catalog: "wall-door-400", hinge: "right" },
       ],
       top: [
-        { catalog: "top-door-800", gapBefore: 615 },
+        { catalog: "top-deep-600", gapBefore: 15 },
+        { catalog: "top-door-800" },
         { catalog: "top-door-1200" },
         { catalog: "top-door-600" },
         { catalog: "top-door-400", hinge: "right" },
@@ -69,19 +70,20 @@ export const SINGLE_COLUMN: KitchenLayout = {
         },
         { catalog: "base-drawers-585" },
       ],
-      // Offset ≈ west wall-cabinet depth so the two runs only kiss at a corner
+      // Offset ≈ west wall-cabinet depth so the two runs only kiss at a corner.
+      // East end: full-height open wood corner shelf (no top door above it).
       upper: [
         {
           catalog: "wall-door-1200",
           gapBefore: 300,
           fitted: { hood: "appliance-hood-600" },
         },
-        { catalog: "wall-door-585", hinge: "right" },
+        {
+          catalog: "wall-open-corner-585",
+          finish: "dc-wood-point-dub-true-nature",
+        },
       ],
-      top: [
-        { catalog: "top-door-1200", gapBefore: 300 },
-        { catalog: "top-door-585", hinge: "right" },
-      ],
+      top: [{ catalog: "top-door-1200", gapBefore: 300 }],
     },
   ],
 };

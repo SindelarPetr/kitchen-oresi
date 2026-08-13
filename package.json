@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "catalog:ikea": "node scripts/pick-ikea-surfaces.cjs && python scripts/process-ikea-textures.py && node scripts/generate-catalog.cjs",
+    "catalog:generate": "node scripts/generate-catalog.cjs",
     "preview": "vite preview"
   },
   "dependencies": {

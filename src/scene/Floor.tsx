@@ -34,8 +34,10 @@ export const Floor = () => {
     map.colorSpace = SRGBColorSpace;
     map.wrapS = RepeatWrapping;
     map.wrapT = RepeatWrapping;
-    // Planks run north–south (texture grain is vertical → along room Z / shape -Y)
+    // Planks run west–east (rotate 90° so grain follows room X / shape X)
     map.repeat.set(1 / TEXTURE_SIZE_M, 1 / TEXTURE_SIZE_M);
+    map.rotation = Math.PI / 2;
+    map.center.set(0.5, 0.5);
     map.anisotropy = 8;
     map.needsUpdate = true;
   }, [map]);

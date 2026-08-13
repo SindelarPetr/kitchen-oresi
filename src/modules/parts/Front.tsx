@@ -2,6 +2,7 @@ import { Outlines } from "@react-three/drei";
 import { useEffect } from "react";
 import type { Material } from "three";
 import type { FrontSpec, HandleId } from "../../catalog";
+import { MappedBoxGeometry } from "../../materials/MappedBoxGeometry";
 import { useKitchen } from "../../state/useKitchen";
 import { FRONT_GAP, mm, PANEL } from "../../units";
 import { useOpenRotation, useOpenTranslate } from "../useOpenAnimation";
@@ -309,7 +310,7 @@ const DoorFront = ({
       <group ref={ref}>
         <group position={[-pivotX, 0, 0]}>
           <mesh position={[0, h / 2, mm(PANEL) / 2]} material={material}>
-            <boxGeometry args={[fw, fh, mm(PANEL)]} />
+            <MappedBoxGeometry args={[fw, fh, mm(PANEL)]} />
             {selected && <Outlines thickness={2} color="#4ea1ff" />}
           </mesh>
         </group>
@@ -347,7 +348,7 @@ const DropDoorFront = ({
     <group position={[0, mm(FRONT_GAP) / 2, 0]}>
       <group ref={ref}>
         <mesh position={[0, fh / 2, mm(PANEL) / 2]} material={material}>
-          <boxGeometry args={[fw, fh, mm(PANEL)]} />
+          <MappedBoxGeometry args={[fw, fh, mm(PANEL)]} />
           {selected && <Outlines thickness={2} color="#4ea1ff" />}
         </mesh>
       </group>
@@ -411,7 +412,7 @@ const DrawerFront = ({
         </group>
         {/* One face outside; mid-plank divider (if any) lives only in the tray */}
         <mesh position={[0, 0, mm(PANEL) / 2]} material={material}>
-          <boxGeometry args={[w, dh, mm(PANEL)]} />
+          <MappedBoxGeometry args={[w, dh, mm(PANEL)]} />
           {selected && <Outlines thickness={2} color="#4ea1ff" />}
         </mesh>
       </group>
@@ -604,7 +605,7 @@ export const Front = ({
     return (
       <group {...handlers}>
         <mesh position={[0, h / 2, mm(PANEL) / 2]} material={material}>
-          <boxGeometry
+          <MappedBoxGeometry
             args={[w - mm(FRONT_GAP), h - mm(FRONT_GAP), mm(PANEL)]}
           />
           {selected && <Outlines thickness={2} color="#4ea1ff" />}

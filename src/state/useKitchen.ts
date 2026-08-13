@@ -1,19 +1,24 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import {
+  APPLIANCES,
   BACKSPLASHES,
   COUNTERTOPS,
   DEFAULT_CABINET_INTERIOR,
   DEFAULT_DRAWER_INTERIOR,
   FINISHES,
   INTERIORS,
+  STUDIOS,
+  asStudioId,
   type BacksplashId,
   type CountertopId,
   type FinishId,
   type HandleId,
   type InteriorId,
+  type StudioId,
   type TempK,
 } from "../catalog";
+import { FEATURES } from "../features";
 import { LIGHTING } from "../data/lighting";
 import { DEFAULT_LAYOUT_ID, asLayoutId } from "../data/layouts";
 import type {
@@ -24,33 +29,57 @@ import type {
   SinkMount,
 } from "../layout/types";
 
-/** Preferred starting look: Logiq doors, silver Chromix worktop / splash. */
-const DEFAULT_FINISH: FinishId = "dolti-logiq";
-/** Mid (shallow) uppers on split-column layouts. */
-const SPLIT_WALL_FINISH: FinishId = "dc-silk-touch-light-grey";
-const DEFAULT_COUNTERTOP: CountertopId = "cl-chromix-stribrny";
-const DEFAULT_BACKSPLASH: BacksplashId = "cl-chromix-stribrny";
+/** Preferred starting look: Oresi Logiq + Chromix, or the active studio defaults. */
+const DEFAULT_STUDIO: StudioId = "oresi";
+const DEFAULT_FINISH: FinishId = STUDIOS.oresi.defaults.finish as FinishId;
+const SPLIT_WALL_FINISH: FinishId = STUDIOS.oresi.defaults.wallFinish as FinishId;
+const DEFAULT_COUNTERTOP: CountertopId = STUDIOS.oresi.defaults
+  .countertop as CountertopId;
+const DEFAULT_BACKSPLASH: BacksplashId = DEFAULT_COUNTERTOP;
+const DEFAULT_SINK = STUDIOS.oresi.defaults.sink;
 
 const SPLIT_LAYOUTS: LayoutId[] = [
   "split-columns",
   "reverse-split-columns",
 ];
 
-const asFinish = (id: unknown): FinishId =>
-  typeof id === "string" && id in FINISHES ? (id as FinishId) : DEFAULT_FINISH;
+/** Drop IKEA catalog picks when that studio is feature-flagged off. */
+const allowStudio = (studio: StudioId | undefined): boolean =>
+  studio !== "ikea" || FEATURES.ikeaStudio;
 
-const asCountertop = (id: unknown): CountertopId =>
-  typeof id === "string" && id in COUNTERTOPS
-    ? (id as CountertopId)
-    : DEFAULT_COUNTERTOP;
+const asFinish = (id: unknown): FinishId => {
+  if (typeof id === "string" && id in FINISHES) {
+    const finish = FINISHES[id as FinishId];
+    if (allowStudio(finish.studio)) return id as FinishId;
+  }
+  return DEFAULT_FINISH;
+};
 
-const asBacksplash = (id: unknown): BacksplashId =>
-  typeof id === "string" && id in BACKSPLASHES
-    ? (id as BacksplashId)
-    : DEFAULT_BACKSPLASH;
+const asCountertop = (id: unknown): CountertopId => {
+  if (typeof id === "string" && id in COUNTERTOPS) {
+    const top = COUNTERTOPS[id as CountertopId];
+    if (allowStudio(top.studio)) return id as CountertopId;
+  }
+  return DEFAULT_COUNTERTOP;
+};
+
+const asBacksplash = (id: unknown): BacksplashId => {
+  if (typeof id === "string" && id in BACKSPLASHES) {
+    const splash = BACKSPLASHES[id as BacksplashId];
+    if (allowStudio(splash.studio)) return id as BacksplashId;
+  }
+  return DEFAULT_BACKSPLASH;
+};
 
 const asInterior = (id: unknown, fallback: InteriorId): InteriorId =>
   typeof id === "string" && id in INTERIORS ? (id as InteriorId) : fallback;
+
+const asSink = (id: unknown, fallback: string): string => {
+  if (typeof id === "string" && APPLIANCES[id]?.bowls) {
+    if (allowStudio(APPLIANCES[id].studio)) return id;
+  }
+  return fallback;
+};
 
 const defaultCircuits = (): KitchenConfig["circuits"] => {
   const circuits: KitchenConfig["circuits"] = {};
@@ -60,23 +89,30 @@ const defaultCircuits = (): KitchenConfig["circuits"] => {
   return circuits;
 };
 
-const defaultAppearanceFor = (layoutId?: LayoutId): LayoutAppearance => {
-  const wall = layoutId && SPLIT_LAYOUTS.includes(layoutId)
-    ? SPLIT_WALL_FINISH
-    : DEFAULT_FINISH;
+const defaultAppearanceFor = (
+  layoutId?: LayoutId,
+  studio: StudioId = DEFAULT_STUDIO,
+): LayoutAppearance => {
+  const d = STUDIOS[studio].defaults;
+  const finish = asFinish(d.finish);
+  const wallFinish = asFinish(d.wallFinish);
+  const wall =
+    layoutId && SPLIT_LAYOUTS.includes(layoutId) ? wallFinish : finish;
+  const countertop = asCountertop(d.countertop);
   return {
     groupFinish: {
-      base: DEFAULT_FINISH,
+      base: finish,
       wall,
-      tall: DEFAULT_FINISH,
-      top: DEFAULT_FINISH,
+      tall: finish,
+      top: finish,
     },
     overrides: {},
     cabinetInterior: DEFAULT_CABINET_INTERIOR,
     drawerInterior: DEFAULT_DRAWER_INTERIOR,
-    countertop: DEFAULT_COUNTERTOP,
-    backsplash: DEFAULT_BACKSPLASH,
+    countertop,
+    backsplash: asBacksplash(d.countertop),
     sinkMount: "under",
+    sinkId: asSink(d.sink, DEFAULT_SINK),
   };
 };
 
@@ -91,6 +127,7 @@ const appearanceFromState = (s: {
   countertop: CountertopId;
   backsplash: BacksplashId;
   sinkMount: SinkMount;
+  sinkId: string;
 }): LayoutAppearance => ({
   groupFinish: { ...s.groupFinish },
   overrides: { ...s.overrides },
@@ -99,13 +136,15 @@ const appearanceFromState = (s: {
   countertop: s.countertop,
   backsplash: s.backsplash,
   sinkMount: s.sinkMount,
+  sinkId: s.sinkId,
 });
 
 const normalizeAppearance = (
   raw: Partial<LayoutAppearance> | undefined,
   layoutId?: LayoutId,
+  studio: StudioId = DEFAULT_STUDIO,
 ): LayoutAppearance => {
-  const d = defaultAppearanceFor(layoutId);
+  const d = defaultAppearanceFor(layoutId, studio);
   const groupFinish = {
     base: asFinish(raw?.groupFinish?.base ?? d.groupFinish.base),
     wall: asFinish(raw?.groupFinish?.wall ?? d.groupFinish.wall),
@@ -123,9 +162,10 @@ const normalizeAppearance = (
     overrides,
     cabinetInterior: asInterior(raw?.cabinetInterior, d.cabinetInterior),
     drawerInterior: asInterior(raw?.drawerInterior, d.drawerInterior),
-    countertop: asCountertop(raw?.countertop),
-    backsplash: asBacksplash(raw?.backsplash ?? raw?.countertop),
+    countertop: asCountertop(raw?.countertop ?? d.countertop),
+    backsplash: asBacksplash(raw?.backsplash ?? raw?.countertop ?? d.backsplash),
     sinkMount: raw?.sinkMount === "over" ? "over" : "under",
+    sinkId: asSink(raw?.sinkId, d.sinkId),
   };
 };
 
@@ -153,6 +193,7 @@ export const defaultConfig = (): KitchenConfig => {
     layoutId: DEFAULT_LAYOUT_ID,
     appearances: { [DEFAULT_LAYOUT_ID]: appearance },
     ...appearance,
+    preferredStudio: DEFAULT_STUDIO,
     handle: "handleless",
     circuits: defaultCircuits(),
     open: {},
@@ -187,6 +228,8 @@ type KitchenStore = KitchenConfig & {
   setCountertop: (id: CountertopId) => void;
   setBacksplash: (id: BacksplashId) => void;
   setSinkMount: (mount: SinkMount) => void;
+  setSinkId: (id: string) => void;
+  setPreferredStudio: (id: StudioId) => void;
   setHandle: (id: HandleId) => void;
   setCircuitOn: (id: string, on: boolean) => void;
   setCircuitTemp: (id: string, tempK: TempK) => void;
@@ -217,7 +260,7 @@ export const useKitchen = create<KitchenStore>()(
           ...s.appearances,
           [s.layoutId]: appearanceFromState(s),
         };
-        const next = normalizeAppearance(appearances[id], id);
+        const next = normalizeAppearance(appearances[id], id, s.preferredStudio);
         set({
           layoutId: id,
           appearances: { ...appearances, [id]: next },
@@ -252,6 +295,8 @@ export const useKitchen = create<KitchenStore>()(
       setBacksplash: (id) => set((s) => withAppearance(s, { backsplash: id })),
       setSinkMount: (mount) =>
         set((s) => withAppearance(s, { sinkMount: mount })),
+      setSinkId: (id) => set((s) => withAppearance(s, { sinkId: id })),
+      setPreferredStudio: (id) => set({ preferredStudio: asStudioId(id) }),
       setHandle: (id) => set({ handle: id }),
       setCircuitOn: (id, on) =>
         set((s) => ({
@@ -289,7 +334,7 @@ export const useKitchen = create<KitchenStore>()(
         }),
       resetToDefaults: () => {
         const s = get();
-        const appearance = defaultAppearanceFor(s.layoutId);
+        const appearance = defaultAppearanceFor(s.layoutId, s.preferredStudio);
         set({
           ...appearance,
           appearances: { ...s.appearances, [s.layoutId]: appearance },
@@ -324,12 +369,14 @@ export const useKitchen = create<KitchenStore>()(
     }),
     {
       name: "kitchen-planner-v1",
-      version: 11,
+      version: 13,
       // v7 adds selectable cabinet / drawer interiors
       // v8 defaults: Chromix stříbrný worktop / splash
       // v9 defaults: Logiq cabinets + light gray interior
       // v10 per-layout appearances
       // v11 split layouts: shallow mid-uppers Silk touch light grey; deep tops separate
+      // v12 kitchen studios (Oresi | Ikea) + selectable sink
+      // v13 IKEA studio behind FEATURES.ikeaStudio (off → coerce to Oresi)
       migrate: (persisted, from) => {
         const p = { ...(persisted as Partial<KitchenConfig>) };
         if (from < 6) {
@@ -408,6 +455,24 @@ export const useKitchen = create<KitchenStore>()(
             };
           }
         }
+        if (from < 12) {
+          p.preferredStudio = asStudioId(p.preferredStudio);
+          const appearances = {
+            ...(p.appearances as Partial<Record<LayoutId, LayoutAppearance>>),
+          };
+          for (const [key, raw] of Object.entries(appearances)) {
+            appearances[asLayoutId(key)] = normalizeAppearance(
+              { ...raw, sinkId: raw?.sinkId ?? DEFAULT_SINK },
+              asLayoutId(key),
+              asStudioId(p.preferredStudio),
+            );
+          }
+          p.appearances = appearances;
+          if (!p.sinkId) p.sinkId = DEFAULT_SINK;
+        }
+        if (from < 13 || !FEATURES.ikeaStudio) {
+          p.preferredStudio = asStudioId(p.preferredStudio);
+        }
         return p as KitchenConfig;
       },
       partialize: (s) => ({
@@ -424,6 +489,8 @@ export const useKitchen = create<KitchenStore>()(
         countertop: s.countertop,
         backsplash: s.backsplash,
         sinkMount: s.sinkMount,
+        sinkId: s.sinkId,
+        preferredStudio: s.preferredStudio,
         handle: "handleless" as HandleId,
         circuits: s.circuits,
         show: s.show,
@@ -433,9 +500,14 @@ export const useKitchen = create<KitchenStore>()(
         const p = (persisted ?? {}) as Partial<KitchenConfig>;
         const defaults = defaultConfig();
         const layoutId = asLayoutId(p.layoutId);
+        const studio = asStudioId(p.preferredStudio);
         const appearances: Partial<Record<LayoutId, LayoutAppearance>> = {};
         for (const [k, v] of Object.entries(p.appearances ?? {})) {
-          appearances[asLayoutId(k)] = normalizeAppearance(v, asLayoutId(k));
+          appearances[asLayoutId(k)] = normalizeAppearance(
+            v,
+            asLayoutId(k),
+            studio,
+          );
         }
         // Fallback if stash missing for the active layout
         if (!appearances[layoutId]) {
@@ -448,16 +520,19 @@ export const useKitchen = create<KitchenStore>()(
               countertop: p.countertop,
               backsplash: p.backsplash,
               sinkMount: p.sinkMount,
+              sinkId: p.sinkId,
             },
             layoutId,
+            studio,
           );
         }
-        const active = appearances[layoutId] ?? defaultAppearanceFor(layoutId);
+        const active = appearances[layoutId] ?? defaultAppearanceFor(layoutId, studio);
         return {
           ...current,
           ...defaults,
           ...p,
           handle: "handleless",
+          preferredStudio: studio,
           layoutId,
           appearances,
           ...active,

@@ -5,6 +5,7 @@ type Props = {
   label: string;
   image?: string;
   selected?: boolean;
+  disabled?: boolean;
   onClick: () => void;
 };
 
@@ -13,11 +14,12 @@ export const FinishSwatch = ({
   label,
   image,
   selected,
+  disabled,
   onClick,
 }: Props) => (
   <button
     type="button"
-    className={`swatch${selected ? " swatch--selected" : ""}`}
+    className={`swatch${selected ? " swatch--selected" : ""}${disabled ? " swatch--disabled" : ""}`}
     style={{
       backgroundColor: color,
       backgroundImage: image ? `url(${assetUrl(image)})` : undefined,
@@ -26,6 +28,7 @@ export const FinishSwatch = ({
     }}
     title={label}
     aria-label={label}
+    disabled={disabled}
     onClick={onClick}
   />
 );

@@ -47,15 +47,16 @@ export const DOUBLE_COLUMN: KitchenLayout = {
         },
         { catalog: "base-dishwasher-600" },
       ],
-      // Skip filler + two talls (1215); 300+1200+900 → ends at 3615.
-      // Middle 1200 is centred on the sink (2115). Corner kiss with north uppers.
+      // No mid-upper over fridge — only a deep top (560 = fridge depth).
+      // Skip filler + fridge + oven (1215) for mid row; middle 1200 on the sink.
       upper: [
         { catalog: "wall-door-300", gapBefore: 1215 },
         { catalog: "wall-door-1200" },
         { catalog: "wall-door-900", hinge: "right" },
       ],
       top: [
-        { catalog: "top-door-300", gapBefore: 1215 },
+        { catalog: "top-deep-600", gapBefore: 15 },
+        { catalog: "top-door-300", gapBefore: 600 },
         { catalog: "top-door-1200" },
         { catalog: "top-door-900", hinge: "right" },
       ],

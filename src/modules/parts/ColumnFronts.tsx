@@ -1,5 +1,6 @@
 import { Outlines } from "@react-three/drei";
 import type { Material } from "three";
+import { MappedBoxGeometry } from "../../materials/MappedBoxGeometry";
 import { useKitchen } from "../../state/useKitchen";
 import { FRONT_GAP, PANEL, mm } from "../../units";
 import { useOpenRotation, useOpenTranslate } from "../useOpenAnimation";
@@ -46,7 +47,7 @@ export const ColumnDoor = ({
         <group ref={ref}>
           <group position={[-pivotX, 0, 0]}>
             <mesh position={[0, h / 2, mm(PANEL) / 2]} material={material}>
-              <boxGeometry args={[fw, fh, mm(PANEL)]} />
+              <MappedBoxGeometry args={[fw, fh, mm(PANEL)]} />
               {selected && <Outlines thickness={2} color="#4ea1ff" />}
             </mesh>
           </group>
@@ -118,7 +119,7 @@ export const ColumnDrawer = ({
           </mesh>
         </group>
         <mesh position={[0, 0, mm(PANEL) / 2]} material={material}>
-          <boxGeometry args={[w, h, mm(PANEL)]} />
+          <MappedBoxGeometry args={[w, h, mm(PANEL)]} />
           {selected && <Outlines thickness={2} color="#4ea1ff" />}
         </mesh>
       </group>

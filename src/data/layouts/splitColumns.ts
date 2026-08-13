@@ -78,15 +78,18 @@ export const SPLIT_COLUMNS: KitchenLayout = {
           hinge: "right",
         },
       ],
-      // Wall units only over corner + drawers; skip the tall fridge (1500)
+      // Mid-uppers only over corner + drawers; fridge gets a deep top only
       upper: [
         {
           catalog: "wall-door-1200",
           gapBefore: 300,
         },
       ],
-      // Deep tops: 560 → 1500, butts the fridge column with no gap
-      top: [{ catalog: "top-deep-940", gapBefore: 560 }],
+      // Deep tops: 560 → 1500 over corner/drawers, then 600 (560 deep) over fridge
+      top: [
+        { catalog: "top-deep-940", gapBefore: 560 },
+        { catalog: "top-deep-600", hinge: "right" },
+      ],
     },
   ],
 };

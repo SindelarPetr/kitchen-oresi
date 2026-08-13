@@ -19,6 +19,11 @@ export const WALL_CABINET_BOTTOM =
 /** Mid wall cabinets above the worktop / splash. */
 export const WALL_CABINET_HEIGHT = 720;
 export const TOP_CABINET_BOTTOM = WALL_CABINET_BOTTOM + WALL_CABINET_HEIGHT;
+/**
+ * Fridge housing stops under the ceiling (top) row — no mid-upper above it.
+ * A deep top cabinet (560 = fridge depth) sits on top.
+ */
+export const FRIDGE_COLUMN_HEIGHT = TOP_CABINET_BOTTOM - PLINTH_HEIGHT;
 /** Top cabinets fill from mid-row top to the 2500 mm ceiling. */
 export const TOP_CABINET_HEIGHT = 2500 - TOP_CABINET_BOTTOM;
 export const MIN_WALKWAY = 1000;

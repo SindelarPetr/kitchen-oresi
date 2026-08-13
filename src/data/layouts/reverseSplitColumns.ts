@@ -37,7 +37,8 @@ export const REVERSE_SPLIT_COLUMNS: KitchenLayout = {
         { catalog: "base-dishwasher-600" },
         { catalog: "base-drawers-600" },
       ],
-      // Skip filler + fridge (615); continue to the north wall (3930).
+      // No mid-upper over fridge — only deep top (560 = fridge depth).
+      // Skip filler + fridge (615) for mid row; continue to the north wall.
       upper: [
         { catalog: "wall-door-1200", gapBefore: 615 },
         { catalog: "wall-door-1200" },
@@ -47,7 +48,8 @@ export const REVERSE_SPLIT_COLUMNS: KitchenLayout = {
       // Deep tops (560 = column depth). Door run ends at 3370 (3930 − 560) so
       // fronts form a clean L with the north tops; blind corner fill to the wall.
       top: [
-        { catalog: "top-deep-1200", gapBefore: 615 },
+        { catalog: "top-deep-600", gapBefore: 15 },
+        { catalog: "top-deep-1200" },
         { catalog: "top-deep-900" },
         { catalog: "top-deep-655", hinge: "right" },
         { catalog: "top-deep-corner-560" },
