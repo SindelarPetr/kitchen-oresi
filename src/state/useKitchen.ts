@@ -220,8 +220,8 @@ export const defaultConfig = (): KitchenConfig => {
       cardinals: true,
       human: true,
       furniture: false,
-      contactShadows: true,
-      bloom: true,
+      contactShadows: false,
+      bloom: false,
     },
     humanHeight: 1750,
     presentation: false,
@@ -422,7 +422,7 @@ export const useKitchen = create<KitchenStore>()(
     }),
     {
       name: "kitchen-planner-v1",
-      version: 13,
+      version: 14,
       // v7 adds selectable cabinet / drawer interiors
       // v8 defaults: Chromix stříbrný worktop / splash
       // v9 defaults: Logiq cabinets + light gray interior
@@ -430,6 +430,7 @@ export const useKitchen = create<KitchenStore>()(
       // v11 split layouts: shallow mid-uppers Silk touch light grey; deep tops separate
       // v12 kitchen studios (Oresi | Ikea) + selectable sink
       // v13 IKEA studio behind FEATURES.ikeaStudio (off → coerce to Oresi)
+      // v14 bloom + real shadows default off
       migrate: (persisted, from) => {
         const p = { ...(persisted as Partial<KitchenConfig>) };
         if (from < 6) {
@@ -512,6 +513,14 @@ export const useKitchen = create<KitchenStore>()(
         }
         if (from < 13 || !FEATURES.ikeaStudio) {
           p.preferredStudio = asStudioId(p.preferredStudio);
+        }
+        if (from < 14) {
+          p.show = {
+            ...defaultConfig().show,
+            ...p.show,
+            bloom: false,
+            contactShadows: false,
+          };
         }
         const layoutId = asLayoutId(p.layoutId);
         const studio = asStudioId(p.preferredStudio);

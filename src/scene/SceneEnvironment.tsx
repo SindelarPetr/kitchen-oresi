@@ -1,31 +1,50 @@
-import { ContactShadows, AdaptiveDpr, Environment, Lightformer } from "@react-three/drei";
+import { AdaptiveDpr, Environment, Lightformer } from "@react-three/drei";
 import { useThree } from "@react-three/fiber";
-import { useEffect } from "react";
-import { NeutralToneMapping, SRGBColorSpace } from "three";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import {
+  NeutralToneMapping,
+  PCFSoftShadowMap,
+  SRGBColorSpace,
+  type DirectionalLight,
+  type Object3D,
+} from "three";
 import { useKitchen } from "../state/useKitchen";
 import { ROOM } from "../data/room";
 import { mm } from "../units";
 
 const W = mm(ROOM.width);
 const D = mm(ROOM.depth);
-const H = mm(ROOM.height);
 
 /**
- * Neutral showroom lighting — a touch dimmer than a bright product shot so
- * materials and the worktop read with more contrast. Built from white area
- * lights (no warm apartment HDRI).
+ * Neutral showroom lighting with optional real directional shadows from the
+ * south glazing key light. SoftShadows (PCSS) is avoided — it fights the
+ * Bloom EffectComposer and can blank the whole frame.
  */
 export const SceneEnvironment = () => {
   const { gl } = useThree();
-  const contactShadows = useKitchen((s) => s.show.contactShadows);
+  const shadows = useKitchen((s) => s.show.contactShadows);
+  const lightRef = useRef<DirectionalLight>(null);
+  const targetRef = useRef<Object3D>(null);
 
   useEffect(() => {
-    // Neutral tone mapping keeps whites white; ACES pushed highlights warm.
-    gl.toneMapping = NeutralToneMapping;
-    gl.toneMappingExposure = 0.82;
+    // Bloom's EffectComposer also touches toneMapping; only set when bloom is off.
+    if (!useKitchen.getState().show.bloom) {
+      gl.toneMapping = NeutralToneMapping;
+      gl.toneMappingExposure = 0.82;
+    }
     gl.outputColorSpace = SRGBColorSpace;
-    gl.shadowMap.enabled = false;
-  }, [gl]);
+    gl.shadowMap.enabled = shadows;
+    gl.shadowMap.type = PCFSoftShadowMap;
+    gl.shadowMap.needsUpdate = true;
+  }, [gl, shadows]);
+
+  useLayoutEffect(() => {
+    const light = lightRef.current;
+    const target = targetRef.current;
+    if (!light || !target) return;
+    light.target = target;
+    target.updateMatrixWorld();
+  });
 
   return (
     <>
@@ -33,7 +52,6 @@ export const SceneEnvironment = () => {
       <color attach="background" args={["#24272b"]} />
       <Environment resolution={256} frames={1}>
         <color attach="background" args={["#0e0f11"]} />
-        {/* Ceiling softbox — broad, slightly cool white */}
         <Lightformer
           form="rect"
           intensity={1.15}
@@ -42,7 +60,6 @@ export const SceneEnvironment = () => {
           rotation={[Math.PI / 2, 0, 0]}
           scale={[12, 12, 1]}
         />
-        {/* South glazing — the one directional highlight on gloss fronts */}
         <Lightformer
           form="rect"
           intensity={2.4}
@@ -50,7 +67,6 @@ export const SceneEnvironment = () => {
           position={[0, 1.1, 6]}
           scale={[7, 3, 1]}
         />
-        {/* Opposite fill so fronts aren't black on the shadow side */}
         <Lightformer
           form="rect"
           intensity={0.55}
@@ -59,7 +75,6 @@ export const SceneEnvironment = () => {
           rotation={[0, Math.PI, 0]}
           scale={[7, 3, 1]}
         />
-        {/* Side wraps — long vertical streaks read as a real room on glossy doors */}
         <Lightformer
           form="rect"
           intensity={0.7}
@@ -77,26 +92,25 @@ export const SceneEnvironment = () => {
           scale={[7, 3.4, 1]}
         />
       </Environment>
-      {/* Daylight direction from the south glazing — pure white, no warm cast */}
+      <object3D ref={targetRef} position={[W / 2, mm(400), D / 2]} />
       <directionalLight
-        position={[W * 0.55, mm(2400), D + 2.2]}
-        intensity={0.85}
+        ref={lightRef}
+        position={[W * 0.45, mm(3200), D + 4]}
+        intensity={1.05}
         color="#ffffff"
+        castShadow={shadows}
+        shadow-mapSize={[2048, 2048]}
+        shadow-bias={-0.0002}
+        shadow-normalBias={0.04}
+        shadow-camera-near={0.5}
+        shadow-camera-far={24}
+        shadow-camera-left={-8}
+        shadow-camera-right={8}
+        shadow-camera-top={8}
+        shadow-camera-bottom={-8}
       />
-      {/* Gentle sky/ground separation so verticals read against the floor */}
-      <hemisphereLight args={["#f4f7fa", "#cdd2d8", 0.38]} />
-      <ambientLight intensity={0.12} color="#eef2f6" />
-      {contactShadows && (
-        <ContactShadows
-          position={[W / 2, 0.012, D / 2]}
-          opacity={0.48}
-          scale={Math.max(W, D) * 1.4}
-          blur={2.8}
-          far={Math.min(H, 2.4)}
-          resolution={512}
-          color="#15171a"
-        />
-      )}
+      <hemisphereLight args={["#f4f7fa", "#cdd2d8", 0.4]} />
+      <ambientLight intensity={0.14} color="#eef2f6" />
     </>
   );
 };

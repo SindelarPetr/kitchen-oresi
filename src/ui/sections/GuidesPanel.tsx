@@ -18,7 +18,7 @@ export const GuidesPanel = () => {
             ["cardinals", "N / E / S / W"],
             ["human", "Human figure"],
             ["furniture", "Furniture"],
-            ["contactShadows", "Contact shadows"],
+            ["contactShadows", "Shadows"],
             ["bloom", "Bloom"],
           ] as const
         ).map(([key, label]) => (

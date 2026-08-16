@@ -5,6 +5,8 @@ import { Modules } from "./Modules";
 import { Countertops, Backsplash } from "./Countertops";
 import { SceneEnvironment } from "./SceneEnvironment";
 import { PostFx } from "./PostFx";
+import { ShadowGroup } from "./ShadowGroup";
+import { SceneReadySignal } from "./SceneReadySignal";
 import { Furniture } from "./Furniture";
 import { Fittings } from "../fittings/Fittings";
 import { CardinalDirections } from "../aids/CardinalDirections";
@@ -19,6 +21,7 @@ import { mm } from "../units";
 
 type Props = {
   joy: { x: number; y: number };
+  onReady?: () => void;
 };
 
 const ScreenshotBridge = () => {
@@ -54,9 +57,10 @@ const StopAutoOrbitOnInteract = () => {
   return null;
 };
 
-export const KitchenCanvas = ({ joy }: Props) => (
+export const KitchenCanvas = ({ joy, onReady }: Props) => (
   <Canvas
     className="kitchen-canvas"
+    shadows
     dpr={[1, 2]}
     camera={{ position: [5, 3, 5], fov: 45, near: 0.05, far: 50 }}
     gl={{ antialias: true, toneMappingExposure: 1 }}
@@ -66,23 +70,26 @@ export const KitchenCanvas = ({ joy }: Props) => (
       }
     }}
   >
-    <Suspense fallback={null}>
-      <SceneEnvironment />
-    </Suspense>
-    <PostFx />
     <CameraRig joy={joy} />
     <ScreenshotBridge />
     <StopAutoOrbitOnInteract />
     <DeselectOnMiss />
-    <Room />
-    <Modules />
-    <Countertops />
-    <Backsplash />
-    <Fittings />
-    <Furniture />
+    <Suspense fallback={null}>
+      <SceneEnvironment />
+      <ShadowGroup>
+        <Room />
+        <Modules />
+        <Countertops />
+        <Backsplash />
+        <Furniture />
+        <HumanFigure />
+      </ShadowGroup>
+      <Fittings />
+      <PostFx />
+      {onReady && <SceneReadySignal onReady={onReady} />}
+    </Suspense>
     <ClearanceOverlay />
     <DimensionChain />
     <CardinalDirections />
-    <HumanFigure />
   </Canvas>
 );
