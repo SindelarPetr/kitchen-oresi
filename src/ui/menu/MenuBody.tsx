@@ -12,13 +12,13 @@ export const MenuBody = ({ tab }: Props) => {
 
   return (
     <div className="menu-body">
-      <SelectionBar />
       <div
         className="menu-scroll"
         role="tabpanel"
         id={`menu-panel-${tab}`}
         aria-labelledby={`menu-tab-${tab}`}
       >
+        <SelectionBar />
         <Panel />
       </div>
     </div>

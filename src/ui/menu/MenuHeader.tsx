@@ -6,9 +6,10 @@ import { destinationById } from "./menuModel";
 
 type Props = {
   collapse?: boolean;
+  onClose?: () => void;
 };
 
-export const MenuHeader = ({ collapse = false }: Props) => {
+export const MenuHeader = ({ collapse = false, onClose }: Props) => {
   const menuTab = useKitchen((s) => s.menuTab);
   const menuCollapsed = useKitchen((s) => s.menuCollapsed);
   const setMenuCollapsed = useKitchen((s) => s.setMenuCollapsed);
@@ -69,6 +70,17 @@ export const MenuHeader = ({ collapse = false }: Props) => {
             onClick={() => setMenuCollapsed(!menuCollapsed)}
           >
             <Icon name="collapse" />
+          </button>
+        )}
+        {onClose && (
+          <button
+            type="button"
+            className="icon-btn"
+            title="Close menu"
+            aria-label="Close menu"
+            onClick={onClose}
+          >
+            <Icon name="chevron" />
           </button>
         )}
       </div>
