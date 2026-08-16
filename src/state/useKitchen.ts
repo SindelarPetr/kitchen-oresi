@@ -27,21 +27,27 @@ import type {
   LayoutAppearance,
   LayoutId,
   SinkMount,
+  DisplayMode,
+  InspectTarget,
+  MenuTabId,
+  SheetSnap,
 } from "../layout/types";
 
 /** Preferred starting look: Oresi Logiq + Chromix, or the active studio defaults. */
 const DEFAULT_STUDIO: StudioId = "oresi";
 const DEFAULT_FINISH: FinishId = STUDIOS.oresi.defaults.finish as FinishId;
-const SPLIT_WALL_FINISH: FinishId = STUDIOS.oresi.defaults.wallFinish as FinishId;
 const DEFAULT_COUNTERTOP: CountertopId = STUDIOS.oresi.defaults
   .countertop as CountertopId;
 const DEFAULT_BACKSPLASH: BacksplashId = DEFAULT_COUNTERTOP;
 const DEFAULT_SINK = STUDIOS.oresi.defaults.sink;
 
-const SPLIT_LAYOUTS: LayoutId[] = [
-  "split-columns",
-  "reverse-split-columns",
-];
+const MENU_TABS = new Set<MenuTabId>([
+  "layout",
+  "materials",
+  "fixtures",
+  "view",
+  "guides",
+]);
 
 /** Drop IKEA catalog picks when that studio is feature-flagged off. */
 const allowStudio = (studio: StudioId | undefined): boolean =>
@@ -90,19 +96,16 @@ const defaultCircuits = (): KitchenConfig["circuits"] => {
 };
 
 const defaultAppearanceFor = (
-  layoutId?: LayoutId,
+  _layoutId?: LayoutId,
   studio: StudioId = DEFAULT_STUDIO,
 ): LayoutAppearance => {
   const d = STUDIOS[studio].defaults;
   const finish = asFinish(d.finish);
-  const wallFinish = asFinish(d.wallFinish);
-  const wall =
-    layoutId && SPLIT_LAYOUTS.includes(layoutId) ? wallFinish : finish;
   const countertop = asCountertop(d.countertop);
   return {
     groupFinish: {
       base: finish,
-      wall,
+      wall: finish,
       tall: finish,
       top: finish,
     },
@@ -112,7 +115,7 @@ const defaultAppearanceFor = (
     countertop,
     backsplash: asBacksplash(d.countertop),
     sinkMount: "under",
-    sinkId: asSink(d.sink, DEFAULT_SINK),
+    sinkId: asSink("sink-single-wide", DEFAULT_SINK),
   };
 };
 
@@ -164,8 +167,19 @@ const normalizeAppearance = (
     drawerInterior: asInterior(raw?.drawerInterior, d.drawerInterior),
     countertop: asCountertop(raw?.countertop ?? d.countertop),
     backsplash: asBacksplash(raw?.backsplash ?? raw?.countertop ?? d.backsplash),
-    sinkMount: raw?.sinkMount === "over" ? "over" : "under",
-    sinkId: asSink(raw?.sinkId, d.sinkId),
+    sinkMount: "under",
+    sinkId: (() => {
+      const sink = asSink(raw?.sinkId, d.sinkId);
+      // Wide single-bowl bay — upgrade legacy small / double picks
+      if (
+        sink === "sink-single" ||
+        sink === "sink-double" ||
+        sink === "sink-double-wide"
+      ) {
+        return "sink-single-wide";
+      }
+      return sink;
+    })(),
   };
 };
 
@@ -194,7 +208,7 @@ export const defaultConfig = (): KitchenConfig => {
     appearances: { [DEFAULT_LAYOUT_ID]: appearance },
     ...appearance,
     preferredStudio: DEFAULT_STUDIO,
-    handle: "handleless",
+    handle: "j-pull",
     circuits: defaultCircuits(),
     open: {},
     selectedId: null,
@@ -212,6 +226,9 @@ export const defaultConfig = (): KitchenConfig => {
     presentation: false,
     autoOrbit: false,
     forcedDimensions: false,
+    menuTab: "materials",
+    menuCollapsed: false,
+    sheetSnap: "collapsed",
   };
 };
 
@@ -219,6 +236,8 @@ export type CameraMode = "orbit" | "walk";
 
 type KitchenStore = KitchenConfig & {
   cameraMode: CameraMode;
+  displayMode: DisplayMode;
+  inspect: InspectTarget | null;
   setLayout: (id: LayoutId) => void;
   setGroupFinish: (kind: FinishGroupKind, id: FinishId) => void;
   setOverride: (moduleId: string, id: FinishId) => void;
@@ -227,7 +246,6 @@ type KitchenStore = KitchenConfig & {
   setDrawerInterior: (id: InteriorId) => void;
   setCountertop: (id: CountertopId) => void;
   setBacksplash: (id: BacksplashId) => void;
-  setSinkMount: (mount: SinkMount) => void;
   setSinkId: (id: string) => void;
   setPreferredStudio: (id: StudioId) => void;
   setHandle: (id: HandleId) => void;
@@ -236,12 +254,17 @@ type KitchenStore = KitchenConfig & {
   toggleOpen: (id: string) => void;
   setOpenAll: (open: boolean) => void;
   select: (id: string | null) => void;
+  setInspect: (target: InspectTarget | null) => void;
+  setDisplayMode: (mode: DisplayMode) => void;
   setShow: (key: keyof KitchenConfig["show"], value: boolean) => void;
   setHumanHeight: (mm: number) => void;
   setPresentation: (on: boolean) => void;
   setAutoOrbit: (on: boolean) => void;
   setForcedDimensions: (on: boolean) => void;
   setCameraMode: (mode: CameraMode) => void;
+  setMenuTab: (id: MenuTabId) => void;
+  setMenuCollapsed: (on: boolean) => void;
+  setSheetSnap: (snap: SheetSnap) => void;
   resetToDefaults: () => void;
   resolveFinish: (moduleId: string, kind: FinishGroupKind) => FinishId;
   applyFinish: (id: FinishId) => void;
@@ -252,6 +275,8 @@ export const useKitchen = create<KitchenStore>()(
     (set, get) => ({
       ...defaultConfig(),
       cameraMode: "orbit" as CameraMode,
+      displayMode: "scene" as DisplayMode,
+      inspect: null as InspectTarget | null,
       setLayout: (id) => {
         const s = get();
         if (id === s.layoutId) return;
@@ -266,6 +291,7 @@ export const useKitchen = create<KitchenStore>()(
           appearances: { ...appearances, [id]: next },
           ...next,
           selectedId: null,
+          inspect: null,
           open: {},
         });
       },
@@ -293,8 +319,6 @@ export const useKitchen = create<KitchenStore>()(
         set((s) => withAppearance(s, { drawerInterior: id })),
       setCountertop: (id) => set((s) => withAppearance(s, { countertop: id })),
       setBacksplash: (id) => set((s) => withAppearance(s, { backsplash: id })),
-      setSinkMount: (mount) =>
-        set((s) => withAppearance(s, { sinkMount: mount })),
       setSinkId: (id) => set((s) => withAppearance(s, { sinkId: id })),
       setPreferredStudio: (id) => set({ preferredStudio: asStudioId(id) }),
       setHandle: (id) => set({ handle: id }),
@@ -319,7 +343,29 @@ export const useKitchen = create<KitchenStore>()(
         set(() => ({
           open: open ? { __all: true } : ({} as Record<string, boolean>),
         })),
-      select: (id) => set({ selectedId: id }),
+      select: (id) =>
+        set({
+          selectedId: id,
+          inspect: id ? { kind: "module", id } : null,
+        }),
+      setInspect: (target) =>
+        set({
+          inspect: target,
+          selectedId:
+            target == null
+              ? null
+              : target.kind === "module"
+                ? target.id
+                : target.kind === "shelf" || target.kind === "drawer"
+                  ? target.moduleId
+                  : null,
+        }),
+      setDisplayMode: (mode) =>
+        set({
+          displayMode: mode,
+          // Leave walk when opening the 2D plan
+          cameraMode: mode === "plan" ? "orbit" : get().cameraMode,
+        }),
       setShow: (key, value) =>
         set((s) => ({ show: { ...s.show, [key]: value } })),
       setHumanHeight: (mm) => set({ humanHeight: mm }),
@@ -331,23 +377,29 @@ export const useKitchen = create<KitchenStore>()(
           cameraMode: mode,
           // Walk and auto-orbit fight each other
           autoOrbit: mode === "walk" ? false : get().autoOrbit,
+          displayMode: "scene",
         }),
+      setMenuTab: (id) => set({ menuTab: id }),
+      setMenuCollapsed: (on) => set({ menuCollapsed: on }),
+      setSheetSnap: (snap) => set({ sheetSnap: snap }),
       resetToDefaults: () => {
         const s = get();
         const appearance = defaultAppearanceFor(s.layoutId, s.preferredStudio);
         set({
           ...appearance,
           appearances: { ...s.appearances, [s.layoutId]: appearance },
-          handle: "handleless",
+          handle: "j-pull",
           circuits: defaultCircuits(),
           open: {},
           selectedId: null,
+          inspect: null,
           show: defaultConfig().show,
           humanHeight: 1750,
           presentation: false,
           autoOrbit: false,
           forcedDimensions: false,
           cameraMode: "orbit",
+          displayMode: "scene",
           // Keep the current layout selection
           layoutId: s.layoutId,
         });
@@ -421,21 +473,12 @@ export const useKitchen = create<KitchenStore>()(
             const id = asLayoutId(key);
             const g = raw?.groupFinish;
             if (!g) continue;
-            // Preserve previous shared wall colour on deep tops before we
-            // retarget shallow mid-uppers on split layouts.
             const prevWall = asFinish(g.wall);
             const top = g.top != null ? asFinish(g.top) : prevWall;
-            let wall = prevWall;
-            if (
-              SPLIT_LAYOUTS.includes(id) &&
-              prevWall === DEFAULT_FINISH
-            ) {
-              wall = SPLIT_WALL_FINISH;
-            }
             appearances[id] = normalizeAppearance(
               {
                 ...raw,
-                groupFinish: { ...g, wall, top },
+                groupFinish: { ...g, wall: prevWall, top },
               },
               id,
             );
@@ -443,15 +486,11 @@ export const useKitchen = create<KitchenStore>()(
           p.appearances = appearances;
           if (p.groupFinish) {
             const g = p.groupFinish;
-            const layoutId = asLayoutId(p.layoutId);
             const prevWall = asFinish(g.wall);
             p.groupFinish = {
               ...g,
               top: g.top != null ? asFinish(g.top) : prevWall,
-              wall:
-                SPLIT_LAYOUTS.includes(layoutId) && prevWall === DEFAULT_FINISH
-                  ? SPLIT_WALL_FINISH
-                  : prevWall,
+              wall: prevWall,
             };
           }
         }
@@ -488,13 +527,15 @@ export const useKitchen = create<KitchenStore>()(
         drawerInterior: s.drawerInterior,
         countertop: s.countertop,
         backsplash: s.backsplash,
-        sinkMount: s.sinkMount,
+        sinkMount: "under" as const,
         sinkId: s.sinkId,
         preferredStudio: s.preferredStudio,
-        handle: "handleless" as HandleId,
+        handle: "j-pull" as HandleId,
         circuits: s.circuits,
         show: s.show,
         humanHeight: s.humanHeight,
+        menuTab: s.menuTab,
+        menuCollapsed: s.menuCollapsed,
       }),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<KitchenConfig>;
@@ -531,7 +572,7 @@ export const useKitchen = create<KitchenStore>()(
           ...current,
           ...defaults,
           ...p,
-          handle: "handleless",
+          handle: "j-pull",
           preferredStudio: studio,
           layoutId,
           appearances,
@@ -540,10 +581,17 @@ export const useKitchen = create<KitchenStore>()(
           show: { ...defaults.show, ...p.show },
           open: {},
           selectedId: null,
+          inspect: null,
           presentation: false,
           autoOrbit: false,
           forcedDimensions: false,
           cameraMode: "orbit" as const,
+          displayMode: "scene" as const,
+          menuTab: MENU_TABS.has(p.menuTab as MenuTabId)
+            ? (p.menuTab as MenuTabId)
+            : defaults.menuTab,
+          menuCollapsed: Boolean(p.menuCollapsed),
+          sheetSnap: "collapsed" as const,
         };
       },
     },

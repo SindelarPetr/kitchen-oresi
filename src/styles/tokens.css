@@ -1,0 +1,80 @@
+:root {
+  color-scheme: dark;
+
+  --surface-0: #0b0d11;
+  --surface-1: #12161e;
+  --surface-2: #1a2030;
+  --surface-3: #232b3d;
+
+  --line: #2c3548;
+  --line-strong: #3d4a64;
+
+  --fg: #eef1f7;
+  --fg-muted: #9aa3b5;
+  --fg-subtle: #6d7689;
+
+  --accent: #4ea1ff;
+  --accent-weak: rgb(78 161 255 / 16%);
+  --accent-ink: #071422;
+  --focus: #8ec8ff;
+
+  --danger: #f07178;
+  --danger-weak: rgb(240 113 120 / 16%);
+
+  --r-1: 8px;
+  --r-2: 12px;
+  --r-3: 18px;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+
+  --fs-11: 11px;
+  --fs-12: 12px;
+  --fs-13: 13px;
+  --fs-15: 15px;
+  --fs-16: 16px;
+  --fs-18: 18px;
+  --lh-tight: 1.25;
+  --lh-body: 1.4;
+
+  --shadow-1: 0 8px 24px rgb(0 0 0 / 32%);
+  --shadow-2: 0 18px 48px rgb(0 0 0 / 45%);
+
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --menu-rail-w: 76px;
+  --menu-panel-w: min(400px, 40vw);
+  --menu-w: calc(var(--menu-panel-w) + var(--menu-rail-w));
+  --menu-inset-b: 0px;
+  --menu-inset-r: 0px;
+  --tabbar-h: 64px;
+
+  /* Aliases used by FloorPlanView SVG and leftover chrome */
+  --bg: var(--surface-0);
+  --panel: var(--surface-1);
+  --panel-2: var(--surface-2);
+  --border: var(--line);
+  --text: var(--fg);
+  --muted: var(--fg-muted);
+  --radius: var(--r-2);
+
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-base: 0ms;
+  }
+}

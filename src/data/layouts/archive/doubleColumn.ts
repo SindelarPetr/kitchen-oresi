@@ -1,5 +1,5 @@
-import type { KitchenLayout } from "../../layout/types";
-import { BACKSPLASH_HEIGHT } from "../../units";
+import type { KitchenLayout } from "../../../layout/types";
+import { BACKSPLASH_HEIGHT, WALL_L_OFFSET } from "../../../units";
 
 /**
  * L-shaped kitchen from plan `rozmery-v-byte`:
@@ -49,16 +49,19 @@ export const DOUBLE_COLUMN: KitchenLayout = {
       ],
       // No mid-upper over fridge — only a deep top (560 = fridge depth).
       // Skip filler + fridge + oven (1215) for mid row; middle 1200 on the sink.
+      // End bay runs on to the north wall (3930) so the stack turns the corner.
       upper: [
         { catalog: "wall-door-300", gapBefore: 1215 },
         { catalog: "wall-door-1200" },
         { catalog: "wall-door-900", hinge: "right" },
+        { catalog: "wall-door-315", hinge: "right" },
       ],
       top: [
         { catalog: "top-deep-600", gapBefore: 15 },
         { catalog: "top-door-300", gapBefore: 600 },
         { catalog: "top-door-1200" },
         { catalog: "top-door-900", hinge: "right" },
+        { catalog: "top-door-315", hinge: "right" },
       ],
     },
     {
@@ -67,29 +70,30 @@ export const DOUBLE_COLUMN: KitchenLayout = {
       offset: 0,
       countertop: "cl-chromix-stribrny",
       backsplash: { height: BACKSPLASH_HEIGHT },
-      // 900 + 600 + 585 = 2085 — flush with the outer face of the jog wall
+      // 1050 + 600 + 435 = 2085 — hob shifted 150 mm toward the jog
       // (interior 1970 + 115 mm wall) next to the door
       base: [
-        { catalog: "base-corner-900", hinge: "left" },
+        { catalog: "base-corner-1050", hinge: "left" },
         {
           catalog: "base-hob-600",
           fitted: { hob: "appliance-hob-600" },
         },
-        { catalog: "base-drawers-585" },
+        { catalog: "base-drawers-435" },
       ],
-      // 300 + 1200 + 585 = 2085 — offset ≈ west wall-cabinet depth so the two
-      // runs only kiss at a corner; end unit reaches the jog outer face
+      // Start clear of the west run's door plane (320 carcass + 18 front); the
+      // corner post is inset into both fronts. 350+1300+435 = 2085, so the hood
+      // stays right-aligned over the hob.
       upper: [
         {
-          catalog: "wall-door-1200",
-          gapBefore: 300,
+          catalog: "wall-door-1300",
+          gapBefore: WALL_L_OFFSET,
           fitted: { hood: "appliance-hood-600" },
         },
-        { catalog: "wall-door-585", hinge: "right" },
+        { catalog: "wall-door-435", hinge: "right" },
       ],
       top: [
-        { catalog: "top-door-1200", gapBefore: 300 },
-        { catalog: "top-door-585", hinge: "right" },
+        { catalog: "top-door-1300", gapBefore: WALL_L_OFFSET },
+        { catalog: "top-door-435", hinge: "right" },
       ],
     },
   ],

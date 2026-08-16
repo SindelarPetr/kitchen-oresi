@@ -23,7 +23,16 @@ const RAIL = PANEL;
  * the leftover height below. The carcass itself comes from `Cabinet`.
  */
 const BaseApplianceHousingBody = ({ module, applianceId, kind }: Props) => {
-  const finishId = useKitchen((s) => s.resolveFinish(module.id, "base"));
+  const finishId = useKitchen((s) =>
+    s.resolveFinish(
+      module.id,
+      module.kind === "wall"
+        ? module.size.depth > 400
+          ? "top"
+          : "wall"
+        : "base",
+    ),
+  );
   const drawerInteriorId = useKitchen((s) => s.drawerInterior);
   const material = useFinishMaterial(finishId);
   const drawerMaterial = useInteriorMaterial(drawerInteriorId);

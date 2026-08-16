@@ -11,6 +11,7 @@ import { Sink } from "../modules/Sink";
 import { FillerStrip } from "../modules/FillerStrip";
 import { TallOvenColumn } from "../modules/TallOvenColumn";
 import { Tap } from "../modules/Tap";
+import { WallLCornerPost } from "../modules/WallLCornerPost";
 
 export const Modules = () => {
   const showWallUnits = useKitchen((s) => s.show.wallUnits);
@@ -19,6 +20,7 @@ export const Modules = () => {
 
   return (
     <group>
+      <WallLCornerPost />
       {scene.modules.map((mod) => {
         if (mod.kind === "wall" && !showWallUnits) return null;
 

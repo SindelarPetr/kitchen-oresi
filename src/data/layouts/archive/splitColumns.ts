@@ -1,5 +1,5 @@
-import type { KitchenLayout } from "../../layout/types";
-import { BACKSPLASH_HEIGHT } from "../../units";
+import type { KitchenLayout } from "../../../layout/types";
+import { BACKSPLASH_HEIGHT } from "../../../units";
 
 /**
  * Split-column variant of the double-column kitchen:
@@ -41,8 +41,7 @@ export const SPLIT_COLUMNS: KitchenLayout = {
           fitted: { sink: "sink-single", tap: "tap-arch" },
         },
       ],
-      // Skip filler + oven (615); continue to the north wall (3930) so the
-      // L-corner is filled. Hood over the hob bay.
+      // Skip filler + oven (615); continue to 3880 (3930 − 50 post). Hood over hob.
       upper: [
         { catalog: "wall-door-600", gapBefore: 615 },
         {
@@ -51,7 +50,7 @@ export const SPLIT_COLUMNS: KitchenLayout = {
         },
         { catalog: "wall-door-1200" },
         { catalog: "wall-door-600" },
-        { catalog: "wall-door-315", hinge: "right" },
+        { catalog: "wall-door-265", hinge: "right" },
       ],
       // Deep tops (560 = column depth). Door run ends at 3370 (3930 − 560) so
       // fronts form a clean L with the north tops; blind corner fill to the wall.

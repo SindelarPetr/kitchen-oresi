@@ -1,5 +1,5 @@
-import type { KitchenLayout } from "../../layout/types";
-import { BACKSPLASH_HEIGHT } from "../../units";
+import type { KitchenLayout } from "../../../layout/types";
+import { BACKSPLASH_HEIGHT } from "../../../units";
 
 /**
  * Reverse of split-columns:
@@ -39,11 +39,12 @@ export const REVERSE_SPLIT_COLUMNS: KitchenLayout = {
       ],
       // No mid-upper over fridge — only deep top (560 = fridge depth).
       // Skip filler + fridge (615) for mid row; continue to the north wall.
+      // End bay stops 50 mm short of the north wall for the L corner post.
       upper: [
         { catalog: "wall-door-1200", gapBefore: 615 },
         { catalog: "wall-door-1200" },
         { catalog: "wall-door-600" },
-        { catalog: "wall-door-315", hinge: "right" },
+        { catalog: "wall-door-265", hinge: "right" },
       ],
       // Deep tops (560 = column depth). Door run ends at 3370 (3930 − 560) so
       // fronts form a clean L with the north tops; blind corner fill to the wall.

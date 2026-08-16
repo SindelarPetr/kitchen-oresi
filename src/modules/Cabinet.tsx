@@ -4,7 +4,7 @@ import { APPLIANCES, CABINETS } from "../catalog";
 import { useFinishMaterial } from "../materials/useFinishMaterial";
 import { useInteriorMaterial } from "../materials/useInteriorMaterial";
 import { useKitchen } from "../state/useKitchen";
-import { mm } from "../units";
+import { CORNER_DOOR_POST, mm } from "../units";
 import type { ResolvedModule } from "../layout/types";
 import { Carcass } from "./parts/Carcass";
 import {
@@ -39,6 +39,7 @@ const CabinetBody = ({ module }: Props) => {
   const drawerInteriorId = useKitchen((s) => s.drawerInterior);
   const selectedId = useKitchen((s) => s.selectedId);
   const select = useKitchen((s) => s.select);
+  const setInspect = useKitchen((s) => s.setInspect);
   const toggleOpen = useKitchen((s) => s.toggleOpen);
   const frontMaterial = useFinishMaterial(finishId);
   const groupInterior = useInteriorMaterial(cabinetInteriorId);
@@ -46,12 +47,52 @@ const CabinetBody = ({ module }: Props) => {
   // Accent open units (e.g. wood corner shelf): same finish inside and out
   const interiorMaterial = module.finishId ? frontMaterial : groupInterior;
   const selected = selectedId === module.id;
+  const handleId = useKitchen((s) => s.handle);
+  const pullEdge =
+    module.kind === "wall" ||
+    module.kind === "tall" ||
+    module.row === "upper"
+      ? ("bottom" as const)
+      : ("top" as const);
+  // Ceiling-row tops: flush fronts, press-to-open (no J-groove)
+  const jPull = module.row !== "top";
 
   const cab = CABINETS[module.catalogId];
-  const front = cab?.front ?? { type: "none" as const };
+  const front =
+    cab?.front ??
+    (module.kind === "base"
+      ? ({ type: "drawers", splits: [1, 1] } as const)
+      : ({ type: "none" } as const));
   const hinge = module.openable?.hingeSide ?? "left";
   const returnSide = cab?.cornerReturnSide ?? "start";
-
+  const baseCornerPost =
+    module.isCorner && cab?.cornerReturn && front.type === "drawers"
+      ? CORNER_DOOR_POST
+      : 0;
+  let mainFrontWidth = module.size.width;
+  let mainFrontX = 0;
+  // Dual-face L: north drawers stop at the inner seam (past the corner
+  // square), not at the wall end, so a finished post can sit in the notch.
+  if (baseCornerPost > 0) {
+    const post = baseCornerPost;
+    const blind = module.size.depth;
+    const usable = module.size.width - blind - post;
+    const towardFree = returnSide === "start" ? 1 : -1;
+    if (usable >= 200) {
+      mainFrontWidth = usable;
+      mainFrontX = towardFree * (blind + post) / 2;
+    } else {
+      mainFrontWidth -= post;
+      mainFrontX = towardFree * (post / 2);
+    }
+  } else if (module.cornerDoorPost) {
+    // Wall stacks meeting at the L: give up the end strip to the corner post
+    // so the two runs' fronts stay flush with its arms.
+    mainFrontWidth = Math.max(module.size.width - CORNER_DOOR_POST, 100);
+    const towardFree = module.cornerDoorPost === "end" ? -1 : 1;
+    mainFrontX = towardFree * (module.size.width - mainFrontWidth) / 2;
+  }
+  const returnSelected = selectedId === `${module.id}-return`;
   // Top strip of a stacked pair: door only — carcass owned by the mid unit
   const frontOnly = Boolean(module.carcassOpenBottom);
   const ownsStack = Boolean(module.stackExtraHeight);
@@ -76,8 +117,8 @@ const CabinetBody = ({ module }: Props) => {
 
   const openShelves = front.type === "open" ? front.shelves : 0;
   const openCorner = Boolean(module.isCorner && openShelves > 0);
-  // Open fronts use evenly spaced shelves; closed wall units get a mid plank.
-  // Open corners bake L-shelves into OpenCornerCarcass.
+  // Mid planks only on shallow mid-wall uppers (and stacked cavities).
+  // Deep tops / ceiling row stay hollow — no centre shelf.
   const shelfHeightsMm =
     openShelves > 0 || frontOnly || openCorner
       ? undefined
@@ -86,7 +127,9 @@ const CabinetBody = ({ module }: Props) => {
             Math.round(carcassHeight * 0.34),
             Math.round(carcassHeight * 0.66),
           ]
-        : module.kind === "wall"
+        : module.kind === "wall" &&
+            module.row !== "top" &&
+            module.size.depth <= 400
           ? [Math.round(module.size.height * 0.5)]
           : undefined;
 
@@ -148,6 +191,10 @@ const CabinetBody = ({ module }: Props) => {
           shelves={openShelves}
           atMm={shelfHeightsMm}
           material={interiorMaterial}
+          moduleId={module.id}
+          onInspectShelf={(index) =>
+            setInspect({ kind: "shelf", moduleId: module.id, index })
+          }
         />
       )}
       {!frontOnly && front.type !== "open" && front.type !== "none" && (
@@ -159,19 +206,28 @@ const CabinetBody = ({ module }: Props) => {
           material={kind === "wall" ? interiorMaterial : drawerMaterial}
         />
       )}
-      <group position={[0, 0, mm(module.size.depth) / 2]}>
+      <group position={[mm(mainFrontX), 0, mm(module.size.depth) / 2]}>
         <Front
           moduleId={module.id}
-          width={module.size.width}
+          width={mainFrontWidth}
           height={module.size.height}
           depth={module.size.depth}
           front={front}
           material={frontMaterial}
           drawerMaterial={drawerMaterial}
-          handleId="handleless"
+          handleId={handleId}
+          pullEdge={pullEdge}
+          jPull={jPull}
           hinge={hinge}
           selected={selected}
           onSelect={() => select(module.id)}
+          onInspectDrawer={(drawerIndex) =>
+            setInspect({
+              kind: "drawer",
+              moduleId: module.id,
+              drawerIndex,
+            })
+          }
           onToggleOpen={() => toggleOpen(module.id)}
         />
       </group>
@@ -187,11 +243,12 @@ const CabinetBody = ({ module }: Props) => {
           front={front}
           frontMaterial={frontMaterial}
           drawerMaterial={drawerMaterial}
-          selected={selected}
-          onSelect={() => select(module.id)}
+          handleId={handleId}
+          selected={returnSelected}
+          onSelect={() => select(`${module.id}-return`)}
         />
       )}
-      {selected && (
+      {selected && !returnSelected && (
         <mesh position={[0, mm(module.size.height) / 2, 0]} visible={false}>
           <boxGeometry
             args={[
@@ -217,6 +274,7 @@ const CornerReturnDrawers = ({
   front,
   frontMaterial,
   drawerMaterial,
+  handleId,
   selected,
   onSelect,
 }: {
@@ -229,10 +287,17 @@ const CornerReturnDrawers = ({
   front: Extract<import("../catalog/cabinets").FrontSpec, { type: "drawers" }>;
   frontMaterial: ReturnType<typeof useFinishMaterial>;
   drawerMaterial: ReturnType<typeof useInteriorMaterial>;
+  handleId: import("../catalog").HandleId;
   selected: boolean;
   onSelect: () => void;
 }) => {
-  const place = cornerReturnFront(width, depth, returnLength, returnSide);
+  const place = cornerReturnFront(
+    width,
+    depth,
+    returnLength,
+    returnSide,
+    CORNER_DOOR_POST,
+  );
   // Group origin = front plane; offset reveal as if from carcass centre
   return (
     <group
@@ -242,6 +307,10 @@ const CornerReturnDrawers = ({
         mm(place.position[2]),
       ]}
       rotation={[0, place.rotationY, 0]}
+      onClick={(e) => {
+        e.stopPropagation();
+        onSelect();
+      }}
     >
       <group position={[0, 0, -mm(place.depth) / 2]}>
         <RevealBacking
@@ -259,7 +328,8 @@ const CornerReturnDrawers = ({
         front={front}
         material={frontMaterial}
         drawerMaterial={drawerMaterial}
-        handleId="handleless"
+        handleId={handleId}
+        pullEdge="top"
         selected={selected}
         onSelect={onSelect}
       />

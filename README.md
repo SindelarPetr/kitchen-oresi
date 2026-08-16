@@ -24,9 +24,11 @@ Drop optional `.glb` models into [`public/models/`](public/models/) using the na
 
 ## Deploy to GitHub Pages
 
+Live Oresi build: [sindelarpetr.github.io/kitchen-oresi](https://sindelarpetr.github.io/kitchen-oresi/)
+
 This repo includes [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). On every push to `main` it builds with `base: /<repo-name>/` and publishes to GitHub Pages.
 
-1. Create a new GitHub repository (e.g. `kitchen`) and push this project to `main`.
+1. Push to the GitHub repository (e.g. `kitchen-oresi`).
 2. In the repo: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 3. After the workflow finishes, the site is at  
    `https://<your-user>.github.io/<repo-name>/`.
@@ -35,5 +37,5 @@ Local check with the Pages base path:
 
 ```bash
 # PowerShell
-$env:VITE_BASE_PATH="/kitchen/"; npm run build; npm run preview
+$env:VITE_BASE_PATH="/kitchen-oresi/"; npm run build; npm run preview
 ```

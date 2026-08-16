@@ -4,27 +4,27 @@ import {
   COUNTERTOPS,
   FINISHES,
   INTERIORS,
-  SINKS,
   STUDIO_IDS,
   STUDIOS,
   countertopsForStudio,
   finishesForFamily,
-  sinkFitsCabinet,
-  sinksForStudio,
   type FinishId,
   type InteriorId,
 } from "../../catalog";
 import { useKitchen } from "../../state/useKitchen";
 import { useResolvedScene } from "../../layout/useResolvedScene";
-import { FinishSwatch } from "./FinishSwatch";
+import { formatWorktopDimsLine, summarizeWorktops } from "../../layout/worktopDims";
+import { builderNotesForTopic } from "../../data/builderNotes";
+import { BuilderNotes } from "./BuilderNotes";
 import { Section } from "./Section";
+import { SwatchPicker } from "./SwatchPicker";
 
 const INTERIOR_LIST = Object.values(INTERIORS) as (typeof INTERIORS)[InteriorId][];
 
 const studioLabelFor = (studio: string | undefined) =>
   studio && studio in STUDIOS ? STUDIOS[studio as keyof typeof STUDIOS].label : null;
 
-export const FinishPicker = () => {
+export const MaterialsPanel = () => {
   const preferredStudio = useKitchen((s) => s.preferredStudio);
   const setPreferredStudio = useKitchen((s) => s.setPreferredStudio);
   const [family, setFamily] = useState(
@@ -52,13 +52,13 @@ export const FinishPicker = () => {
   const setCountertop = useKitchen((s) => s.setCountertop);
   const backsplash = useKitchen((s) => s.backsplash);
   const setBacksplash = useKitchen((s) => s.setBacksplash);
-  const sinkMount = useKitchen((s) => s.sinkMount);
-  const setSinkMount = useKitchen((s) => s.setSinkMount);
-  const sinkId = useKitchen((s) => s.sinkId);
-  const setSinkId = useKitchen((s) => s.setSinkId);
 
   const scene = useResolvedScene();
-  const selected = scene.modules.find((m) => m.id === selectedId);
+  const selected = scene.modules.find(
+    (m) =>
+      m.id === selectedId ||
+      (selectedId?.endsWith("-return") && m.id === selectedId.replace(/-return$/, "")),
+  );
   const finishKind = (() => {
     if (!selected) return "base" as const;
     if (selected.kind === "tall") return "tall" as const;
@@ -74,21 +74,19 @@ export const FinishPicker = () => {
   const studio = STUDIOS[preferredStudio];
   const finishes = finishesForFamily(preferredStudio, family);
   const tops = countertopsForStudio(preferredStudio);
-  const sinkModule = scene.modules.find((m) => m.cutout === "sink");
-  const sinkCabinetWidth = sinkModule?.size.width ?? 600;
-  const sinks = sinksForStudio(preferredStudio);
 
   const ct = COUNTERTOPS[countertop];
   const activeDoor = FINISHES[activeFinish];
-  const activeSink = SINKS.find((s) => s.id === sinkId);
   const mixedDoor = studioLabelFor(activeDoor?.studio);
   const mixedTop = studioLabelFor(ct?.studio);
-  const mixedSink = studioLabelFor(activeSink?.studio);
   const mixedSplash = studioLabelFor(BACKSPLASHES[backsplash]?.studio);
 
   const thicknessHint = ct?.nominalThickness
     ? `Layout thickness 20 mm (IKEA ${ct.nominalThickness} mm in store)`
     : "Layout thickness 20 mm so wall cabinets stay aligned";
+  const worktopDims = formatWorktopDimsLine(
+    summarizeWorktops(scene.countertops, ct?.thickness ?? 20),
+  );
 
   return (
     <>
@@ -117,35 +115,21 @@ export const FinishPicker = () => {
         </Section>
       )}
 
-      <Section
-        title="Cabinet finish"
-        action={
-          <div className="seg seg--compact seg--wrap">
-            {studio.families.map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                className={family === f.id ? "seg-btn active" : "seg-btn"}
-                onClick={() => setFamily(f.id)}
-              >
-                {f.label}
-              </button>
-            ))}
-          </div>
-        }
-      >
-        <div className="swatch-grid swatch-grid--dense">
-          {finishes.map((f) => (
-            <FinishSwatch
-              key={f.id}
-              color={f.color}
-              image={f.map}
-              label={f.label}
-              selected={activeFinish === f.id}
-              onClick={() => applyFinish(f.id)}
-            />
-          ))}
-        </div>
+      <Section title="Cabinet finish">
+        <SwatchPicker
+          items={finishes.map((f) => ({
+            id: f.id,
+            color: f.color,
+            image: f.map,
+            label: f.label,
+          }))}
+          selected={activeFinish}
+          onSelect={(id) => applyFinish(id as FinishId)}
+          searchable
+          filters={studio.families}
+          filter={family}
+          onFilter={setFamily}
+        />
         <p className="hint">
           {selectedId ? "Selected" : "Active"}: {activeDoor?.label ?? activeFinish}
           {mixedDoor && mixedDoor !== studio.label ? ` · ${mixedDoor}` : ""}
@@ -159,6 +143,10 @@ export const FinishPicker = () => {
             Reset to group
           </button>
         )}
+        <p className="hint">
+          Apply the current swatch to a cabinet group, or click a cabinet in
+          the scene to override just that unit.
+        </p>
         <div className="row gap">
           {(
             [
@@ -180,120 +168,66 @@ export const FinishPicker = () => {
         </div>
       </Section>
 
-      <Section title="Inside of cabinets">
-        <p className="hint">
-          Base carcass insides use the first colour. Upper cabinets, shelf
-          planks are light gray. Drawer trays and back panels use the second
-          colour.
-        </p>
-        <p className="hint" style={{ marginBottom: 4 }}>
-          Cabinet interior
-        </p>
-        <div className="swatch-grid swatch-grid--dense">
-          {INTERIOR_LIST.map((c) => (
-            <FinishSwatch
-              key={c.id}
-              color={c.color}
-              label={c.label}
-              selected={cabinetInterior === c.id}
-              onClick={() => setCabinetInterior(c.id)}
-            />
-          ))}
-        </div>
+      <Section title="Cabinet interior">
+        <SwatchPicker
+          items={INTERIOR_LIST.map((c) => ({
+            id: c.id,
+            color: c.color,
+            label: c.label,
+          }))}
+          selected={cabinetInterior}
+          onSelect={(id) => setCabinetInterior(id as InteriorId)}
+        />
         <p className="hint">{INTERIORS[cabinetInterior]?.label}</p>
-        <p className="hint" style={{ marginTop: 10, marginBottom: 4 }}>
-          Drawer interiors / back panels
-        </p>
-        <div className="swatch-grid swatch-grid--dense">
-          {INTERIOR_LIST.map((c) => (
-            <FinishSwatch
-              key={`drawer-${c.id}`}
-              color={c.color}
-              label={c.label}
-              selected={drawerInterior === c.id}
-              onClick={() => setDrawerInterior(c.id)}
-            />
-          ))}
-        </div>
+      </Section>
+
+      <Section title="Drawer interiors / back panels">
+        <SwatchPicker
+          items={INTERIOR_LIST.map((c) => ({
+            id: c.id,
+            color: c.color,
+            label: c.label,
+          }))}
+          selected={drawerInterior}
+          onSelect={(id) => setDrawerInterior(id as InteriorId)}
+        />
         <p className="hint">{INTERIORS[drawerInterior]?.label}</p>
       </Section>
 
       <Section title="Countertop">
         <p className="hint">{thicknessHint}</p>
-        <div className="swatch-grid swatch-grid--dense">
-          {tops.map((c) => (
-            <FinishSwatch
-              key={c.id}
-              color={c.color}
-              image={c.map}
-              label={c.label}
-              selected={countertop === c.id}
-              onClick={() => setCountertop(c.id)}
-            />
-          ))}
-        </div>
+        <p className="hint selectable">{worktopDims}</p>
+        <SwatchPicker
+          items={tops.map((c) => ({
+            id: c.id,
+            color: c.color,
+            image: c.map,
+            label: c.label,
+          }))}
+          selected={countertop}
+          onSelect={(id) => setCountertop(id as typeof countertop)}
+          searchable
+        />
         <p className="hint">
           {ct?.label}
           {mixedTop && mixedTop !== studio.label ? ` · ${mixedTop}` : ""}
         </p>
-        <div className="seg" style={{ marginTop: 8 }}>
-          <button
-            type="button"
-            className={sinkMount === "under" ? "seg-btn active" : "seg-btn"}
-            onClick={() => setSinkMount("under")}
-          >
-            Undermount sink
-          </button>
-          <button
-            type="button"
-            className={sinkMount === "over" ? "seg-btn active" : "seg-btn"}
-            onClick={() => setSinkMount("over")}
-          >
-            Overmount sink
-          </button>
-        </div>
-      </Section>
-
-      <Section title="Sink">
-        <p className="hint">
-          Fits this layout&apos;s {sinkCabinetWidth} mm sink bay. Wider bowls
-          stay listed but are disabled.
-        </p>
-        <div className="swatch-grid swatch-grid--dense">
-          {sinks.map((s) => {
-            const fits = sinkFitsCabinet(s, sinkCabinetWidth);
-            return (
-              <FinishSwatch
-                key={s.id}
-                color={s.color}
-                label={fits ? s.label : `${s.label} (needs ${s.minCabinetWidthMm} mm)`}
-                selected={sinkId === s.id}
-                disabled={!fits}
-                onClick={() => fits && setSinkId(s.id)}
-              />
-            );
-          })}
-        </div>
-        <p className="hint">
-          {activeSink?.label ?? sinkId}
-          {mixedSink && mixedSink !== studio.label ? ` · ${mixedSink}` : ""}
-        </p>
+        <BuilderNotes bare notes={builderNotesForTopic("Worktop")} />
       </Section>
 
       <Section title="Backsplash / back wall">
         <p className="hint">Same decor set as the worktops</p>
-        <div className="swatch-grid swatch-grid--dense">
-          {tops.map((c) => (
-            <FinishSwatch
-              key={c.id}
-              color={c.color}
-              image={c.map}
-              label={c.label}
-              selected={backsplash === c.id}
-              onClick={() => setBacksplash(c.id)}
-            />
-          ))}
-        </div>
+        <SwatchPicker
+          items={tops.map((c) => ({
+            id: c.id,
+            color: c.color,
+            image: c.map,
+            label: c.label,
+          }))}
+          selected={backsplash}
+          onSelect={(id) => setBacksplash(id as typeof backsplash)}
+          searchable
+        />
         <p className="hint">
           {BACKSPLASHES[backsplash]?.label}
           {mixedSplash && mixedSplash !== studio.label ? ` · ${mixedSplash}` : ""}
@@ -305,12 +239,6 @@ export const FinishPicker = () => {
         >
           Match countertop
         </button>
-      </Section>
-
-      <Section title="Handles">
-        <p className="hint">
-          Handleless throughout — doors and drawers use a horizontal pull groove.
-        </p>
       </Section>
     </>
   );

@@ -11,6 +11,8 @@ type Props = {
   atMm?: number[];
   /** Cabinet interior melamine. */
   material: Material;
+  moduleId?: string;
+  onInspectShelf?: (index: number) => void;
 };
 
 /** Interior shelf planks. */
@@ -21,6 +23,7 @@ export const Shelf = ({
   shelves = 0,
   atMm,
   material,
+  onInspectShelf,
 }: Props) => {
   const w = mm(width - PANEL * 2 - 8);
   const d = mm(depth - PANEL - 36);
@@ -39,7 +42,16 @@ export const Shelf = ({
   return (
     <group>
       {ys.map((y, i) => (
-        <mesh key={i} position={[0, y, z]} material={material}>
+        <mesh
+          key={i}
+          position={[0, y, z]}
+          material={material}
+          onClick={(e) => {
+            if (!onInspectShelf) return;
+            e.stopPropagation();
+            onInspectShelf(i);
+          }}
+        >
           <boxGeometry args={[w, plank, d]} />
         </mesh>
       ))}

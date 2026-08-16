@@ -4,6 +4,7 @@ import { MappedBoxGeometry } from "../../materials/MappedBoxGeometry";
 import { useKitchen } from "../../state/useKitchen";
 import { FRONT_GAP, PANEL, mm } from "../../units";
 import { useOpenRotation, useOpenTranslate } from "../useOpenAnimation";
+import { JPull, J_PULL_H } from "./Handle";
 
 /** Hinged panel over one aperture of a stacked column / housing. */
 export const ColumnDoor = ({
@@ -26,6 +27,7 @@ export const ColumnDoor = ({
   selected: boolean;
 }) => {
   const toggleOpen = useKitchen((s) => s.toggleOpen);
+  const handleId = useKitchen((s) => s.handle);
   const w = mm(width);
   const h = mm(height);
   const sign = hinge === "left" ? -1 : 1;
@@ -33,6 +35,9 @@ export const ColumnDoor = ({
   const ref = useOpenRotation(moduleId, "y", (95 * Math.PI) / 180, sign);
   const fw = w - mm(FRONT_GAP);
   const fh = h - mm(FRONT_GAP);
+  const jPull = handleId === "j-pull" || handleId === "handleless";
+  const pullH = jPull ? J_PULL_H : 0;
+  const slabH = fh - pullH;
 
   return (
     <group
@@ -46,10 +51,15 @@ export const ColumnDoor = ({
       <group position={[pivotX, 0, 0]}>
         <group ref={ref}>
           <group position={[-pivotX, 0, 0]}>
-            <mesh position={[0, h / 2, mm(PANEL) / 2]} material={material}>
-              <MappedBoxGeometry args={[fw, fh, mm(PANEL)]} />
+            <mesh position={[0, slabH / 2, mm(PANEL) / 2]} material={material}>
+              <MappedBoxGeometry args={[fw, slabH, mm(PANEL)]} />
               {selected && <Outlines thickness={2} color="#4ea1ff" />}
             </mesh>
+            {jPull && (
+              <group position={[0, slabH, 0]}>
+                <JPull width={fw} material={material} edge="top" />
+              </group>
+            )}
           </group>
         </group>
       </group>
@@ -78,15 +88,19 @@ export const ColumnDrawer = ({
   selected: boolean;
 }) => {
   const toggleOpen = useKitchen((s) => s.toggleOpen);
-  const w = mm(width - FRONT_GAP);
-  const h = mm(height - FRONT_GAP);
-  const pull = Math.min(mm(depth) * 0.65, mm(380));
+  const handleId = useKitchen((s) => s.handle);
+  const w = mm(width);
+  const h = mm(height) - mm(FRONT_GAP);
+  const pull = Math.min(mm(depth) * 0.55, mm(320));
   const ref = useOpenTranslate(moduleId, pull);
-  const trayDepth = Math.max(mm(depth - 60), mm(180));
-  const wall = mm(16);
+  const trayW = w - mm(PANEL) * 2;
+  const trayH = h * 0.7;
+  const trayDepth = Math.max(mm(depth - 80), mm(180));
+  const wall = mm(PANEL);
   const bottom = mm(12);
-  const trayW = w * 0.9;
-  const trayH = Math.max(h * 0.72, mm(40));
+  const jPull = handleId === "j-pull" || handleId === "handleless";
+  const pullH = jPull ? J_PULL_H : 0;
+  const slabH = h - pullH;
 
   return (
     <group
@@ -118,10 +132,15 @@ export const ColumnDrawer = ({
             <boxGeometry args={[trayW - wall * 2, trayH, wall]} />
           </mesh>
         </group>
-        <mesh position={[0, 0, mm(PANEL) / 2]} material={material}>
-          <MappedBoxGeometry args={[w, h, mm(PANEL)]} />
+        <mesh position={[0, -pullH / 2, mm(PANEL) / 2]} material={material}>
+          <MappedBoxGeometry args={[w, slabH, mm(PANEL)]} />
           {selected && <Outlines thickness={2} color="#4ea1ff" />}
         </mesh>
+        {jPull && (
+          <group position={[0, h / 2 - pullH, 0]}>
+            <JPull width={w} material={material} edge="top" />
+          </group>
+        )}
       </group>
     </group>
   );

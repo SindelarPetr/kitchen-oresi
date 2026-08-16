@@ -9,15 +9,17 @@ import {
   TOP_CABINET_HEIGHT,
   WALL_CABINET_BOTTOM,
   WALL_CABINET_HEIGHT,
+  worktopDepthFromCarcass,
 } from "../units";
 import { ROOM } from "../data/room";
 import { KITCHEN } from "../data/kitchen";
 import { LIGHTING } from "../data/lighting";
 import { rectAroundHole, spanAroundHoles } from "./countertopGeometry";
 import { sinkCutoutFromWall } from "./sinkLayout";
-import { wallFrame } from "./wallFrame";
+import { wallFrame, wallThicknessOf } from "./wallFrame";
 import type {
   BoxSegment,
+  CircuitDef,
   DimensionChain,
   KitchenLayout,
   LightingPlan,
@@ -180,7 +182,14 @@ const openStackedWallCavities = (
       // Open shelves keep their own cavity — don't merge a door strip into them
       const uFront = CABINETS[upper[i].catalogId]?.front.type;
       const tFront = CABINETS[top[j].catalogId]?.front.type;
-      if (uFront === "open" || tFront === "open" || tFront === "none") continue;
+      // Microwave / appliance housings keep their own cavity
+      if (
+        uFront === "open" ||
+        uFront === "none" ||
+        tFront === "open" ||
+        tFront === "none"
+      )
+        continue;
       upper[i].carcassOpenTop = true;
       upper[i].stackExtraHeight = top[j].size.height;
       top[j].carcassOpenBottom = true;
@@ -304,7 +313,9 @@ const buildCountertops = (
   if (baseModules.length === 0) return [];
   const frame = wallFrame(run.wall);
   const thickness = COUNTERTOPS[countertopId as keyof typeof COUNTERTOPS]?.thickness ?? COUNTER_THICKNESS;
-  const depth = Math.max(...baseModules.map((m) => m.size.depth));
+  const carcassDepth = Math.max(...baseModules.map((m) => m.size.depth));
+  // Past door/drawer fronts by WORKTOP_FRONT_OVERHANG
+  const depth = worktopDepthFromCarcass(carcassDepth);
   const spans = runLocalSpans(run, "base");
   // Skip tall/appliance-only modules (e.g. fridge) — no worktop over them
   const counterSpans = spans.filter((s) => {
@@ -312,24 +323,37 @@ const buildCountertops = (
     return cab && (cab.kind === "base" || cab.isCorner);
   });
   if (counterSpans.length === 0) return [];
-  const start = counterSpans[0].start;
-  const end = counterSpans[counterSpans.length - 1].end;
+  let start = counterSpans[0].start;
+  let end = counterSpans[counterSpans.length - 1].end;
+  // West owns the L corner square: carry through to the north wall.
+  if (run.id === "west") {
+    end = Math.max(end, frame.length);
+  }
+  // North butts the west slab's front face — do not also cover x 0…depth
+  // (that double-cover showed as two overlapping textures in the corner).
+  if (run.id === "north") {
+    start = depth;
+    end = Math.max(end, frame.length + wallThicknessOf("jog"));
+  }
   const y = PLINTH_HEIGHT + BASE_CARCASS_HEIGHT + thickness / 2;
 
   // Build in local run space then transform: local X along wall, local Z outward
   const outer = { x: start, z: 0, w: end - start, d: depth };
   let parts: LocalRect[] = [outer];
 
-  // L-return worktop for corner units (extra leg past the main depth)
+  // L-return worktop for corner units — only the leg past the main slab, which
+  // already reaches the full worktop depth. It stops at the return length so it
+  // butts the neighbouring run's slab instead of overlapping it.
   for (const span of counterSpans) {
     const cab = CABINETS[span.placement.catalog];
     if (!cab?.isCorner) continue;
-    const returnLen = Math.max((cab.cornerReturn ?? cab.width) - cab.depth, 200);
+    const legEnd = Math.max(cab.cornerReturn ?? cab.width, cab.depth + 200);
+    if (legEnd <= depth) continue;
     parts.push({
       x: span.start,
-      z: cab.depth,
-      w: cab.depth,
-      d: returnLen,
+      z: depth,
+      w: depth,
+      d: legEnd - depth,
     });
   }
 
@@ -361,22 +385,38 @@ const buildPlinth = (run: RunDef, baseModules: ResolvedModule[]): BoxSegment[] =
     return cab && (cab.kind === "base" || cab.kind === "tall" || cab.isCorner);
   });
   if (plinthSpans.length === 0) return [];
-  const depth = Math.max(...baseModules.map((m) => m.size.depth)) - 40;
-  const start = plinthSpans[0].start;
-  const end = plinthSpans[plinthSpans.length - 1].end;
-  // Local rects: X along the wall, Z outward from it
-  const rects: LocalRect[] = [{ x: start, z: 20, w: end - start, d: depth }];
+  const carcassDepth = Math.max(...baseModules.map((m) => m.size.depth));
+  const frontRecess = 20;
+  const depth = carcassDepth - frontRecess;
+  let start = plinthSpans[0].start;
+  let end = plinthSpans[plinthSpans.length - 1].end;
+  // Carry the kick through the L notch (same clear as the white slab)
+  if (run.id === "west") {
+    end = Math.max(end, frame.length);
+  }
+  if (run.id === "north") {
+    start = 0;
+    const jogT = wallThicknessOf("jog");
+    end = Math.max(end, frame.length + jogT);
+  }
+  // Flush to the back wall (only the front is recessed). Overlap the start
+  // wall by 2 mm so the side of a run doesn't show a dark crack.
+  const rects: LocalRect[] = [
+    { x: start - 2, z: 0, w: end - start + 4, d: depth },
+  ];
 
-  // Kickboard along a corner unit's blind return leg
+  // Kickboard along a corner unit's blind return leg — only needed when the
+  // neighbouring run doesn't already carry its plinth through this strip.
+  // The north corner return lies along the west wall, which already kicks
+  // through to the wall end, so the two just meet in a recessed L.
   for (const span of plinthSpans) {
     const cab = CABINETS[span.placement.catalog];
-    if (!cab?.isCorner) continue;
-    // Runs to the full leg length — the tip butts the neighbouring run's plinth
+    if (!cab?.isCorner || run.id === "north") continue;
     const legEnd = cab.cornerReturn ?? cab.width;
-    if (legEnd <= depth + 20) continue;
+    if (legEnd <= depth) continue;
     rects.push({
-      x: span.start + 20,
-      z: depth + 20,
+      x: span.start,
+      z: depth,
       w: depth,
       d: legEnd - depth,
     });
@@ -406,10 +446,13 @@ const buildBacksplash = (run: RunDef, baseModules: ResolvedModule[]): BoxSegment
   if (counterSpans.length === 0) return [];
   let start = counterSpans[0].start;
   let end = counterSpans[counterSpans.length - 1].end;
-  // Carry splash to the wall end when a corner return butts this run
-  // (west run meets the north L-corner).
+  // Carry splash through the L notch with the worktop / white slab
   if (run.id === "west") {
     end = Math.max(end, frame.length);
+  }
+  if (run.id === "north") {
+    start = 0;
+    end = Math.max(end, frame.length + wallThicknessOf("jog"));
   }
   const thickness = COUNTERTOPS[run.countertop ?? "cl-chromix-stribrny"]?.thickness ?? COUNTER_THICKNESS;
   const y0 = PLINTH_HEIGHT + BASE_CARCASS_HEIGHT + thickness;
@@ -442,9 +485,106 @@ const buildBacksplash = (run: RunDef, baseModules: ResolvedModule[]): BoxSegment
   });
 };
 
-const buildFittings = (lighting: LightingPlan, room: RoomDef): ResolvedFitting[] => {
+const markWallLCornerPosts = (modules: ResolvedModule[]) => {
+  for (const row of ["upper", "top"] as const) {
+    const west = modules.filter(
+      (m) => m.runId === "west" && m.row === row && m.kind === "wall",
+    );
+    const north = modules.filter(
+      (m) => m.runId === "north" && m.row === row && m.kind === "wall",
+    );
+    if (west.length === 0 || north.length === 0) continue;
+    const wLast = west[west.length - 1];
+    const nFirst = north[0];
+    const wFront = CABINETS[wLast.catalogId]?.front.type;
+    const nFront = CABINETS[nFirst.catalogId]?.front.type;
+    if (wFront === "open" || wFront === "none") continue;
+    if (nFront === "open" || nFront === "none") continue;
+    // West wall run must reach the L (within ~150 mm of the north wall)
+    const westFrame = wallFrame("west");
+    const alongDist =
+      (wLast.position[0] - westFrame.origin[0]) * westFrame.along[0] +
+      (wLast.position[2] - westFrame.origin[1]) * westFrame.along[1];
+    const endAlong = alongDist + wLast.size.width / 2;
+    if (westFrame.length - endAlong > 150) continue;
+    wLast.cornerDoorPost = "end";
+    nFirst.cornerDoorPost = "start";
+  }
+};
+
+/** Split L base banks (west return + north face) get the same corner-post mark. */
+const markBaseLCornerPosts = (modules: ResolvedModule[]) => {
+  const west = modules.filter(
+    (m) => m.runId === "west" && m.row === "base" && m.kind === "base",
+  );
+  const north = modules.filter(
+    (m) => m.runId === "north" && m.row === "base" && m.kind === "base",
+  );
+  if (west.length === 0 || north.length === 0) return;
+  const wLast = west[west.length - 1];
+  const nFirst = north[0];
+  // Skip legacy dual-face corner carcass — it has its own L filler
+  if (CABINETS[wLast.catalogId]?.isCorner || CABINETS[nFirst.catalogId]?.isCorner) {
+    return;
+  }
+  wLast.cornerDoorPost = "end";
+  nFirst.cornerDoorPost = "start";
+};
+
+const buildUnderCabinetLeds = (
+  circuit: CircuitDef,
+  modules: ResolvedModule[],
+): ResolvedFitting[] => {
+  const out: ResolvedFitting[] = [];
+  for (const mod of modules) {
+    if (mod.row !== "upper" || mod.kind !== "wall") continue;
+    const cab = CABINETS[mod.catalogId];
+    if (!cab) continue;
+    // Open shelves / fillers have no underside channel to mount a strip
+    if (cab.front.type === "open" || cab.front.type === "none") continue;
+    if (mod.size.width < 200) continue;
+
+    // No strip over the hob — hood bay is lit by the extractor, not under-cabinet LED.
+    // Hood is right-aligned in the wall unit (see Hood.tsx / Cabinet.tsx).
+    const hoodId = mod.fitted?.hood;
+    const hoodW = hoodId
+      ? Math.min(APPLIANCES[hoodId]?.size.width ?? 0, mod.size.width)
+      : 0;
+    const freeW = mod.size.width - hoodW;
+    if (freeW < 200) continue;
+
+    // Centre of the remaining span (local −X side of the hood)
+    const localX = hoodW > 0 ? -hoodW / 2 : 0;
+    const cos = Math.cos(mod.rotationY);
+    const sin = Math.sin(mod.rotationY);
+
+    out.push({
+      id: `${circuit.id}-${mod.id}`,
+      circuitId: circuit.id,
+      fitting: circuit.fitting,
+      position: [
+        mod.position[0] + localX * cos,
+        mod.position[1],
+        mod.position[2] - localX * sin,
+      ],
+      length: Math.max(freeW - 40, 120),
+      depth: mod.size.depth,
+      rotationY: mod.rotationY,
+    });
+  }
+  return out;
+};
+
+const buildFittings = (
+  lighting: LightingPlan,
+  room: RoomDef,
+  modules: ResolvedModule[],
+): ResolvedFitting[] => {
   const out: ResolvedFitting[] = [];
   for (const circuit of lighting.circuits) {
+    if (circuit.underCabinet) {
+      out.push(...buildUnderCabinetLeds(circuit, modules));
+    }
     if (circuit.grid) {
       const { rows, cols, inset } = circuit.grid;
       const usableW = room.width - inset * 2;
@@ -678,12 +818,15 @@ export const resolveLayout = (
     }
   }
 
+  markWallLCornerPosts(modules);
+  markBaseLCornerPosts(modules);
+
   return {
     modules,
     countertops,
     plinths,
     backsplashes,
-    fittings: buildFittings(lighting, room),
+    fittings: buildFittings(lighting, room, modules),
     walkways: buildWalkways(modules),
     dimensions: buildDimensions(kitchen.runs, modules, room),
   };

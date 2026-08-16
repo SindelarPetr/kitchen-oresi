@@ -1,4 +1,4 @@
-export type LightFittingId = "downlight-trim" | "pendant-dome";
+export type LightFittingId = "downlight-trim" | "pendant-dome" | "led-strip";
 
 export type LightFittingDef = {
   id: LightFittingId;
@@ -9,6 +9,11 @@ export type LightFittingDef = {
   radius: number;
   /** Pendant shade height in mm. */
   height?: number;
+  /**
+   * Real scene-light intensity when on (RectAreaLight for LED strips).
+   * Ceiling trims stay emissive-only (0).
+   */
+  lightIntensity?: number;
 };
 
 export const LIGHTS: Record<LightFittingId, LightFittingDef> = {
@@ -26,6 +31,14 @@ export const LIGHTS: Record<LightFittingId, LightFittingDef> = {
     emissiveBoost: 1.6,
     radius: 180,
     height: 120,
+  },
+  "led-strip": {
+    id: "led-strip",
+    label: "Under-cabinet LED",
+    trimColor: "#dfe4ea",
+    emissiveBoost: 2.2,
+    radius: 0,
+    lightIntensity: 28,
   },
 };
 

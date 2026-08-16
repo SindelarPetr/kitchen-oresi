@@ -9,8 +9,9 @@ import { resolveLayout } from "../layout/resolveLayout";
 export const useResolvedScene = () => {
   const layoutId = useKitchen((s) => s.layoutId);
   const sinkId = useKitchen((s) => s.sinkId);
+  const layout = getLayout(layoutId);
   return useMemo(
-    () => resolveLayout(ROOM, getLayout(layoutId), LIGHTING, { sinkId }),
-    [layoutId, sinkId],
+    () => resolveLayout(ROOM, layout, LIGHTING, { sinkId }),
+    [layout, sinkId],
   );
 };

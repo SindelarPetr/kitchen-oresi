@@ -116,11 +116,24 @@ export const APPLIANCES: Record<string, ApplianceDef> = {
     label: "Single bowl sink",
     studio: "oresi",
     mount: "counter",
-    size: { width: 480, depth: 400, height: 180 },
+    // Wide single bowl — fits a 600 bay; leaves deck in wider bays
+    size: { width: 540, depth: 380, height: 170 },
     color: "#c9ced4",
     bowls: 1,
     sinkMaterial: "stainless",
     minCabinetWidthMm: 600,
+  },
+  /** Large single bowl for a 900–1000 mm sink bay. */
+  "sink-single-wide": {
+    id: "sink-single-wide",
+    label: "Single bowl sink (wide)",
+    studio: "oresi",
+    mount: "counter",
+    size: { width: 700, depth: 400, height: 180 },
+    color: "#c9ced4",
+    bowls: 1,
+    sinkMaterial: "stainless",
+    minCabinetWidthMm: 900,
   },
   "sink-double": {
     id: "sink-double",
@@ -132,6 +145,18 @@ export const APPLIANCES: Record<string, ApplianceDef> = {
     bowls: 2,
     sinkMaterial: "stainless",
     minCabinetWidthMm: 800,
+  },
+  /** Wider double bowl for a 1000 mm sink bay. */
+  "sink-double-wide": {
+    id: "sink-double-wide",
+    label: "Double bowl sink (wide)",
+    studio: "oresi",
+    mount: "counter",
+    size: { width: 860, depth: 420, height: 190 },
+    color: "#c9ced4",
+    bowls: 2,
+    sinkMaterial: "stainless",
+    minCabinetWidthMm: 1000,
   },
   "ikea-hillesjon-56": {
     id: "ikea-hillesjon-56",

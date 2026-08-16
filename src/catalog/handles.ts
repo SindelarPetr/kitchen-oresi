@@ -1,4 +1,9 @@
-export type HandleId = "bar" | "knob" | "edge-pull" | "handleless";
+export type HandleId =
+  | "bar"
+  | "knob"
+  | "edge-pull"
+  | "j-pull"
+  | "handleless";
 
 export type HandleDef = {
   id: HandleId;
@@ -29,6 +34,13 @@ export const HANDLES: Record<HandleId, HandleDef> = {
     color: "#8a8e92",
     metalness: 0.7,
     roughness: 0.35,
+  },
+  "j-pull": {
+    id: "j-pull",
+    label: "J-pull (integrated)",
+    color: "#c4c8cc",
+    metalness: 0.72,
+    roughness: 0.3,
   },
   handleless: {
     id: "handleless",

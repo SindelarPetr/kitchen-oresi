@@ -11,9 +11,9 @@ const D = mm(ROOM.depth);
 const H = mm(ROOM.height);
 
 /**
- * Neutral showroom lighting. The apartment HDRI was warm enough to tint every
- * white surface yellow, so the environment is built from white area lights
- * instead: a soft ceiling box, a bright south-glazing panel, and cool fills.
+ * Neutral showroom lighting — a touch dimmer than a bright product shot so
+ * materials and the worktop read with more contrast. Built from white area
+ * lights (no warm apartment HDRI).
  */
 export const SceneEnvironment = () => {
   const { gl } = useThree();
@@ -22,7 +22,7 @@ export const SceneEnvironment = () => {
   useEffect(() => {
     // Neutral tone mapping keeps whites white; ACES pushed highlights warm.
     gl.toneMapping = NeutralToneMapping;
-    gl.toneMappingExposure = 1;
+    gl.toneMappingExposure = 0.82;
     gl.outputColorSpace = SRGBColorSpace;
     gl.shadowMap.enabled = false;
   }, [gl]);
@@ -30,13 +30,13 @@ export const SceneEnvironment = () => {
   return (
     <>
       <AdaptiveDpr pixelated />
-      <color attach="background" args={["#2b2e33"]} />
+      <color attach="background" args={["#24272b"]} />
       <Environment resolution={256} frames={1}>
-        <color attach="background" args={["#111214"]} />
+        <color attach="background" args={["#0e0f11"]} />
         {/* Ceiling softbox — broad, slightly cool white */}
         <Lightformer
           form="rect"
-          intensity={1.5}
+          intensity={1.15}
           color="#f6f9fc"
           position={[0, 4, 0]}
           rotation={[Math.PI / 2, 0, 0]}
@@ -45,7 +45,7 @@ export const SceneEnvironment = () => {
         {/* South glazing — the one directional highlight on gloss fronts */}
         <Lightformer
           form="rect"
-          intensity={3.2}
+          intensity={2.4}
           color="#ffffff"
           position={[0, 1.1, 6]}
           scale={[7, 3, 1]}
@@ -53,7 +53,7 @@ export const SceneEnvironment = () => {
         {/* Opposite fill so fronts aren't black on the shadow side */}
         <Lightformer
           form="rect"
-          intensity={0.7}
+          intensity={0.55}
           color="#e7edf4"
           position={[0, 1.4, -6]}
           rotation={[0, Math.PI, 0]}
@@ -62,7 +62,7 @@ export const SceneEnvironment = () => {
         {/* Side wraps — long vertical streaks read as a real room on glossy doors */}
         <Lightformer
           form="rect"
-          intensity={0.9}
+          intensity={0.7}
           color="#f2f5f9"
           position={[-6, 1.6, 0]}
           rotation={[0, Math.PI / 2, 0]}
@@ -70,28 +70,28 @@ export const SceneEnvironment = () => {
         />
         <Lightformer
           form="rect"
-          intensity={0.9}
-          color="#f2f5f9"
-          position={[6, 1.6, 0]}
+          intensity={1.85}
+          color="#f4f8fc"
+          position={[6, 1.4, 0]}
           rotation={[0, -Math.PI / 2, 0]}
-          scale={[6, 3, 1]}
+          scale={[7, 3.4, 1]}
         />
       </Environment>
       {/* Daylight direction from the south glazing — pure white, no warm cast */}
       <directionalLight
         position={[W * 0.55, mm(2400), D + 2.2]}
-        intensity={1.1}
+        intensity={0.85}
         color="#ffffff"
       />
       {/* Gentle sky/ground separation so verticals read against the floor */}
-      <hemisphereLight args={["#f4f7fa", "#cdd2d8", 0.5]} />
-      <ambientLight intensity={0.18} color="#eef2f6" />
+      <hemisphereLight args={["#f4f7fa", "#cdd2d8", 0.38]} />
+      <ambientLight intensity={0.12} color="#eef2f6" />
       {contactShadows && (
         <ContactShadows
           position={[W / 2, 0.012, D / 2]}
-          opacity={0.42}
+          opacity={0.48}
           scale={Math.max(W, D) * 1.4}
-          blur={2.6}
+          blur={2.8}
           far={Math.min(H, 2.4)}
           resolution={512}
           color="#15171a"

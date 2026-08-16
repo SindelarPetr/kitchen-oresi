@@ -3,7 +3,7 @@ import { goToPreset } from "../../views/CameraRig";
 import { VIEW_PRESETS, type ViewPresetId } from "../../views/viewPresets";
 import { Section } from "./Section";
 
-export const ViewControls = () => {
+export const ViewPanel = () => {
   const show = useKitchen((s) => s.show);
   const setShow = useKitchen((s) => s.setShow);
   const presentation = useKitchen((s) => s.presentation);
@@ -12,8 +12,9 @@ export const ViewControls = () => {
   const setAutoOrbit = useKitchen((s) => s.setAutoOrbit);
   const cameraMode = useKitchen((s) => s.cameraMode);
   const setCameraMode = useKitchen((s) => s.setCameraMode);
+  const displayMode = useKitchen((s) => s.displayMode);
+  const setDisplayMode = useKitchen((s) => s.setDisplayMode);
   const setOpenAll = useKitchen((s) => s.setOpenAll);
-  const resetToDefaults = useKitchen((s) => s.resetToDefaults);
 
   return (
     <>
@@ -21,8 +22,11 @@ export const ViewControls = () => {
         <div className="chip-list">
           <button
             type="button"
-            className={`chip${cameraMode === "orbit" ? " active" : ""}`}
-            onClick={() => setCameraMode("orbit")}
+            className={`chip${cameraMode === "orbit" && displayMode === "scene" ? " active" : ""}`}
+            onClick={() => {
+              setDisplayMode("scene");
+              setCameraMode("orbit");
+            }}
           >
             Orbit
           </button>
@@ -33,11 +37,20 @@ export const ViewControls = () => {
           >
             Walk
           </button>
+          <button
+            type="button"
+            className={`chip${displayMode === "plan" ? " active" : ""}`}
+            onClick={() => setDisplayMode("plan")}
+          >
+            Floor plan
+          </button>
         </div>
         <p className="hint">
-          {cameraMode === "walk"
-            ? "First-person: look around and walk the room at eye height."
-            : "Orbit: drag to rotate, scroll / pinch to move forward & back, right-drag / two-finger to pan."}
+          {displayMode === "plan"
+            ? "2D plan: room footprint, windows, door, and dimensions in mm."
+            : cameraMode === "walk"
+              ? "First-person: look around and walk the room at eye height."
+              : "Orbit: drag to rotate, scroll / pinch to move forward & back, right-drag / two-finger to pan. Click cabinets, drawers, shelves, or the worktop for sizes."}
         </p>
       </Section>
       <Section title="Camera presets">
@@ -48,7 +61,7 @@ export const ViewControls = () => {
               type="button"
               className="chip"
               onClick={() => goToPreset(id)}
-              disabled={cameraMode === "walk"}
+              disabled={cameraMode === "walk" || displayMode === "plan"}
             >
               {VIEW_PRESETS[id].label}
             </button>
@@ -67,51 +80,39 @@ export const ViewControls = () => {
       </Section>
       <Section title="Visibility">
         <label className="toggle-row">
+          <span>Ceiling</span>
           <input
             type="checkbox"
             checked={show.ceiling}
             onChange={(e) => setShow("ceiling", e.target.checked)}
           />
-          <span>Ceiling</span>
         </label>
         <label className="toggle-row">
+          <span>Wall units</span>
           <input
             type="checkbox"
             checked={show.wallUnits}
             onChange={(e) => setShow("wallUnits", e.target.checked)}
           />
-          <span>Wall units</span>
         </label>
       </Section>
       <Section title="Presentation">
         <label className="toggle-row">
+          <span>Hide UI</span>
           <input
             type="checkbox"
             checked={presentation}
             onChange={(e) => setPresentation(e.target.checked)}
           />
-          <span>Hide UI</span>
         </label>
         <label className="toggle-row">
+          <span>Auto-orbit</span>
           <input
             type="checkbox"
             checked={autoOrbit}
             onChange={(e) => setAutoOrbit(e.target.checked)}
           />
-          <span>Auto-orbit</span>
         </label>
-      </Section>
-      <Section title="Settings">
-        <button
-          type="button"
-          className="btn"
-          onClick={() => resetToDefaults()}
-        >
-          Reset to defaults
-        </button>
-        <p className="hint">
-          Restores finishes, countertop, backsplash, lighting, and view options.
-        </p>
       </Section>
     </>
   );

@@ -1,6 +1,7 @@
-import { mm, PANEL } from "../../units";
+import { mm, PANEL, CORNER_DOOR_POST } from "../../units";
 import type { Material } from "three";
 import { Carcass } from "./Carcass";
+import { CornerDoorL } from "./CornerDoorL";
 
 type Props = {
   width: number;
@@ -16,6 +17,8 @@ type Props = {
   returnSide?: "start" | "end";
   /** Total leg length from the wall; defaults to the unit width. */
   returnLength?: number;
+  /** Door-clearance L arm length (mm). 0 disables. */
+  doorPost?: number;
 };
 
 /**
@@ -30,6 +33,7 @@ export const CornerCarcass = ({
   exteriorMaterial,
   returnSide = "start",
   returnLength,
+  doorPost = CORNER_DOOR_POST,
 }: Props) => {
   const w = mm(width);
   const d = mm(depth);
@@ -74,6 +78,18 @@ export const CornerCarcass = ({
       <mesh position={[stripCenterX, h / 2, tipZ]} material={exterior}>
         <boxGeometry args={[d - p * 2, h, p]} />
       </mesh>
+      {/* Flush L filler — drawers are inset by doorPost on each face */}
+      {doorPost > 0 && (
+        <CornerDoorL
+          variant="base-corner"
+          width={width}
+          depth={depth}
+          height={height}
+          returnSide={returnSide}
+          material={exterior}
+          arm={doorPost}
+        />
+      )}
     </group>
   );
 };
@@ -84,20 +100,22 @@ export const CornerCarcass = ({
  *
  * Only the protruding leg past the main carcass gets drawers — otherwise the
  * return bank overlaps the main-face drawers in the corner square.
+ * `doorPost` insets the bank from the L seam for the corner filler arms.
  */
 export const cornerReturnFront = (
   width: number,
   depth: number,
   returnLength: number,
   returnSide: "start" | "end" = "start",
+  doorPost = CORNER_DOOR_POST,
 ) => {
   const side = returnSide === "start" ? -1 : 1;
   const stripCenterX = side * (width / 2 - depth / 2);
   const faceX = stripCenterX - side * (depth / 2);
   // Protruding length beyond the main box (minus tip end panel)
   const returnExtra = Math.max(returnLength - depth, 200);
-  const faceWidth = Math.max(returnExtra - PANEL, 200);
-  const faceCenterZ = depth / 2 + returnExtra / 2;
+  const faceWidth = Math.max(returnExtra - PANEL - doorPost, 150);
+  const faceCenterZ = depth / 2 + doorPost + faceWidth / 2;
   const rotationY = returnSide === "start" ? Math.PI / 2 : -Math.PI / 2;
   return {
     position: [faceX, 0, faceCenterZ] as [number, number, number],

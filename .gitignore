@@ -28,3 +28,9 @@ dist-ssr
 __pycache__/
 *.pyc
 56014*.jpg
+.cursor/
+_east_wall*.py
+east-*.png
+e-seg-*.png
+e1.png
+rozmery*.png

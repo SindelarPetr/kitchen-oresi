@@ -12,12 +12,8 @@ import type {
   WindowTypeId,
 } from "../catalog";
 
-/** Registered kitchen arrangements — see `data/layouts`. */
-export type LayoutId =
-  | "double-column"
-  | "single-column"
-  | "split-columns"
-  | "reverse-split-columns";
+/** Active kitchen arrangements — see `data/layouts` (archived variants are not registered). */
+export type LayoutId = "single-column";
 
 /** Named wall segments — room footprint may be non-rectangular. */
 export type WallId =
@@ -39,6 +35,8 @@ export type WallSegment = {
   outward: [number, number];
   length: number;
   rotationY: number;
+  /** Wall leaf thickness in mm (plan: exterior vs 115 partitions). */
+  thickness: number;
 };
 
 export type RoomOpening =
@@ -62,6 +60,8 @@ export type RoomOpening =
       width: number;
       height: number;
       swing: "in-left" | "in-right" | "out-left" | "out-right";
+      /** Full-glass balcony / loggia leaf. Default is the hall door. */
+      glazed?: boolean;
     };
 
 export type RoomDef = {
@@ -69,6 +69,10 @@ export type RoomDef = {
   width: number;
   depth: number;
   height: number;
+  /**
+   * Fallback thickness when a wall has none (prefer `walls[].thickness`).
+   * Interior partitions on this plan are 115 mm.
+   */
   wallThickness: number;
   /**
    * Floor polygon [x, z] mm, CCW when viewed from above.
@@ -136,6 +140,11 @@ export type CircuitDef = {
   grid?: { rows: number; cols: number; inset: number };
   at?: Array<[number, number]>;
   drop?: number;
+  /**
+   * Place one strip under each mid-wall (upper) cabinet above the worktop.
+   * Ignores open shelves / fillers.
+   */
+  underCabinet?: boolean;
 };
 
 export type LightingPlan = {
@@ -168,6 +177,11 @@ export type ResolvedModule = {
    * with the top cabinet above (top module renders front only).
    */
   stackExtraHeight?: number;
+  /**
+   * Inset door/drawer fronts from this end of the module for an L-corner
+   * clearance post (`start` = −local X, `end` = +local X).
+   */
+  cornerDoorPost?: "start" | "end";
 };
 
 export type BoxSegment = {
@@ -181,8 +195,14 @@ export type ResolvedFitting = {
   id: string;
   circuitId: string;
   fitting: LightFittingId;
+  /** Module footprint centre (mm); Y is underside for LED strips. */
   position: Vec3;
   drop?: number;
+  /** LED strip run length (mm). */
+  length?: number;
+  /** Cabinet depth (mm) — strip sits near the front underside. */
+  depth?: number;
+  rotationY?: number;
 };
 
 export type WalkwayGap = {
@@ -267,4 +287,27 @@ export type KitchenConfig = {
   presentation: boolean;
   autoOrbit: boolean;
   forcedDimensions: boolean;
+  menuTab: MenuTabId;
+  menuCollapsed: boolean;
+  sheetSnap: SheetSnap;
 };
+
+/** Destinations in the adaptive menu. */
+export type MenuTabId =
+  | "layout"
+  | "materials"
+  | "fixtures"
+  | "view"
+  | "guides";
+
+export type SheetSnap = "collapsed" | "half" | "tall";
+
+/** 3D scene vs dedicated 2D floor-plan renderer. */
+export type DisplayMode = "scene" | "plan";
+
+/** What the selection header is describing (dims / thickness). */
+export type InspectTarget =
+  | { kind: "module"; id: string }
+  | { kind: "worktop"; id: string }
+  | { kind: "shelf"; moduleId: string; index: number }
+  | { kind: "drawer"; moduleId: string; drawerIndex: number };

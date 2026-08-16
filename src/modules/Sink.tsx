@@ -248,7 +248,7 @@ const BowlMeshes = ({
 
 export const Sink = ({ module, sinkId }: Props) => {
   const def = APPLIANCES[sinkId];
-  const mount = useKitchen((s) => s.sinkMount);
+  const mount = "under" as const;
   const countertopId = useKitchen((s) => s.countertop);
 
   const mats = useMemo(

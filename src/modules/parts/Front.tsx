@@ -6,6 +6,9 @@ import { MappedBoxGeometry } from "../../materials/MappedBoxGeometry";
 import { useKitchen } from "../../state/useKitchen";
 import { FRONT_GAP, mm, PANEL } from "../../units";
 import { useOpenRotation, useOpenTranslate } from "../useOpenAnimation";
+import { JPull, J_PULL_H } from "./Handle";
+
+type PullEdge = "top" | "bottom";
 
 type Props = {
   moduleId: string;
@@ -17,11 +20,19 @@ type Props = {
   /** Drawer tray / box colour; defaults to front material. */
   drawerMaterial?: Material;
   handleId: HandleId;
+  /** Where the J-pull sits — top for base/drawers, bottom for wall/upper. */
+  pullEdge?: PullEdge;
+  /** When false, no J-groove (e.g. ceiling tops use press-to-open). */
+  jPull?: boolean;
   hinge?: "left" | "right";
   selected?: boolean;
   onSelect?: () => void;
+  onInspectDrawer?: (drawerIndex: number) => void;
   onToggleOpen?: () => void;
 };
+
+const showJPull = (handleId: HandleId, enabled = true) =>
+  enabled && (handleId === "j-pull" || handleId === "handleless");
 
 /** Pair of plastic waste bins that ride in a sink pull-out. */
 const TrashBins = ({
@@ -290,6 +301,9 @@ const DoorFront = ({
   material,
   hinge = "left",
   selected,
+  handleId,
+  pullEdge = "top",
+  jPull: jPullEnabled = true,
 }: {
   moduleId: string;
   w: number;
@@ -297,6 +311,9 @@ const DoorFront = ({
   material: Material;
   hinge?: "left" | "right";
   selected?: boolean;
+  handleId: HandleId;
+  pullEdge?: PullEdge;
+  jPull?: boolean;
 }) => {
   // Left hinge: −Y swings free edge into the room (+Z). Right hinge: +Y.
   const sign = hinge === "left" ? -1 : 1;
@@ -304,15 +321,27 @@ const DoorFront = ({
   const ref = useOpenRotation(moduleId, "y", (95 * Math.PI) / 180, sign);
   const fw = w - mm(FRONT_GAP);
   const fh = h - mm(FRONT_GAP);
+  const jPull = showJPull(handleId, jPullEnabled);
+  const pullH = jPull ? J_PULL_H : 0;
+  const slabH = fh - pullH;
+  // Top pull: slab sits on the bottom of the opening; bottom pull: opposite.
+  const slabCenterY =
+    pullEdge === "bottom" ? pullH + slabH / 2 : slabH / 2;
+  const pullY = pullEdge === "bottom" ? pullH : slabH;
 
   return (
     <group position={[pivotX, 0, 0]}>
       <group ref={ref}>
         <group position={[-pivotX, 0, 0]}>
-          <mesh position={[0, h / 2, mm(PANEL) / 2]} material={material}>
-            <MappedBoxGeometry args={[fw, fh, mm(PANEL)]} />
+          <mesh position={[0, slabCenterY, mm(PANEL) / 2]} material={material}>
+            <MappedBoxGeometry args={[fw, slabH, mm(PANEL)]} />
             {selected && <Outlines thickness={2} color="#4ea1ff" />}
           </mesh>
+          {jPull && (
+            <group position={[0, pullY, 0]}>
+              <JPull width={fw} material={material} edge={pullEdge} />
+            </group>
+          )}
         </group>
       </group>
     </group>
@@ -326,12 +355,16 @@ const DropDoorFront = ({
   h,
   material,
   selected,
+  handleId,
+  jPull: jPullEnabled = true,
 }: {
   moduleId: string;
   w: number;
   h: number;
   material: Material;
   selected?: boolean;
+  handleId: HandleId;
+  jPull?: boolean;
 }) => {
   // +X swings the top of the panel into the room (+Z)
   const ref = useOpenRotation(
@@ -343,14 +376,22 @@ const DropDoorFront = ({
   );
   const fw = w - mm(FRONT_GAP);
   const fh = h - mm(FRONT_GAP);
+  const jPull = showJPull(handleId, jPullEnabled);
+  const pullH = jPull ? J_PULL_H : 0;
+  const slabH = fh - pullH;
 
   return (
     <group position={[0, mm(FRONT_GAP) / 2, 0]}>
       <group ref={ref}>
-        <mesh position={[0, fh / 2, mm(PANEL) / 2]} material={material}>
-          <MappedBoxGeometry args={[fw, fh, mm(PANEL)]} />
+        <mesh position={[0, slabH / 2, mm(PANEL) / 2]} material={material}>
+          <MappedBoxGeometry args={[fw, slabH, mm(PANEL)]} />
           {selected && <Outlines thickness={2} color="#4ea1ff" />}
         </mesh>
+        {jPull && (
+          <group position={[0, slabH, 0]}>
+            <JPull width={fw} material={material} edge="top" />
+          </group>
+        )}
       </group>
     </group>
   );
@@ -368,6 +409,8 @@ const DrawerFront = ({
   contents,
   divider,
   cutleryId,
+  handleId,
+  jPull: jPullEnabled = true,
 }: {
   moduleId: string;
   w: number;
@@ -380,6 +423,8 @@ const DrawerFront = ({
   contents?: "trash";
   divider?: "mid-plank";
   cutleryId?: string;
+  handleId: HandleId;
+  jPull?: boolean;
 }) => {
   const carcassDepth = depth || 560;
   const pull = Math.min(mm(carcassDepth) * 0.65, mm(380));
@@ -394,6 +439,9 @@ const DrawerFront = ({
     contents === "trash" ? Math.min(dh * 0.55, mm(400)) : dh;
   const trayCenterY =
     contents === "trash" ? -dh / 2 + trayBoxH / 2 + mm(8) : 0;
+  const jPull = showJPull(handleId, jPullEnabled);
+  const pullH = jPull ? J_PULL_H : 0;
+  const slabH = dh - pullH;
 
   return (
     <group position={[0, y, 0]}>
@@ -411,10 +459,30 @@ const DrawerFront = ({
           />
         </group>
         {/* One face outside; mid-plank divider (if any) lives only in the tray */}
-        <mesh position={[0, 0, mm(PANEL) / 2]} material={material}>
-          <MappedBoxGeometry args={[w, dh, mm(PANEL)]} />
+        <mesh position={[0, -pullH / 2, mm(PANEL) / 2]} material={material}>
+          {w >= 0.95 ? (
+            <boxGeometry args={[w, slabH, mm(PANEL)]} />
+          ) : (
+            <MappedBoxGeometry args={[w, slabH, mm(PANEL)]} />
+          )}
           {selected && <Outlines thickness={2} color="#4ea1ff" />}
         </mesh>
+        {jPull && (
+          <group position={[0, dh / 2 - pullH, 0]}>
+            {w >= 0.95 ? (
+              <>
+                <group position={[-w / 4, 0, 0]}>
+                  <JPull width={w / 2} material={material} edge="top" />
+                </group>
+                <group position={[w / 4, 0, 0]}>
+                  <JPull width={w / 2} material={material} edge="top" />
+                </group>
+              </>
+            ) : (
+              <JPull width={w} material={material} edge="top" />
+            )}
+          </group>
+        )}
       </group>
     </group>
   );
@@ -428,9 +496,13 @@ export const Front = ({
   front,
   material,
   drawerMaterial,
+  handleId,
+  pullEdge = "top",
+  jPull: jPullEnabled = true,
   hinge = "left",
   selected,
   onSelect,
+  onInspectDrawer,
   onToggleOpen,
 }: Props) => {
   const w = mm(width);
@@ -461,6 +533,9 @@ export const Front = ({
           material={material}
           hinge={hinge}
           selected={selected}
+          handleId={handleId}
+          pullEdge={pullEdge}
+          jPull={jPullEnabled}
         />
       </group>
     );
@@ -475,6 +550,8 @@ export const Front = ({
           h={h}
           material={material}
           selected={selected}
+          handleId={handleId}
+          jPull={jPullEnabled}
         />
       </group>
     );
@@ -492,6 +569,9 @@ export const Front = ({
             material={material}
             hinge="left"
             selected={selected}
+            handleId={handleId}
+            pullEdge={pullEdge}
+            jPull={jPullEnabled}
           />
         </group>
         <group position={[half / 2, 0, 0]}>
@@ -502,6 +582,9 @@ export const Front = ({
             material={material}
             hinge="right"
             selected={selected}
+            handleId={handleId}
+            pullEdge={pullEdge}
+            jPull={jPullEnabled}
           />
         </group>
       </group>
@@ -516,12 +599,7 @@ export const Front = ({
     const divider = front.divider;
     const insert = front.insert;
     return (
-      <group
-        onClick={(e) => {
-          e.stopPropagation();
-          onSelect?.();
-        }}
-      >
+      <group>
         {splits.map((share, i) => {
           const slice = (h * share) / total;
           const dh = slice - mm(FRONT_GAP);
@@ -536,6 +614,10 @@ export const Front = ({
           return (
             <group
               key={i}
+              onClick={(e) => {
+                e.stopPropagation();
+                onInspectDrawer?.(i);
+              }}
               onDoubleClick={(e) => {
                 e.stopPropagation();
                 toggleOpen(drawerId);
@@ -553,6 +635,8 @@ export const Front = ({
                 contents={contents}
                 divider={divider}
                 cutleryId={cutleryId}
+                handleId={handleId}
+                jPull={jPullEnabled}
               />
             </group>
           );
@@ -577,6 +661,9 @@ export const Front = ({
           const y0 = cursor;
           cursor += slice;
           const panelId = `${moduleId}-s${i}`;
+          // Freezer (bottom): pull on top. Fridge (upper): pull on bottom.
+          const panelPull: PullEdge =
+            i === 0 ? "top" : i === splits.length - 1 ? "bottom" : pullEdge;
           return (
             <group
               key={i}
@@ -593,6 +680,9 @@ export const Front = ({
                 material={material}
                 hinge={hinge}
                 selected={selected}
+                handleId={handleId}
+                pullEdge={panelPull}
+                jPull={jPullEnabled}
               />
             </group>
           );

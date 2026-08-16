@@ -107,17 +107,24 @@ export const Window = ({ opening, wallThickness }: Props) => {
         />
       </mesh>
 
-      {/* Interior sill — projects from the inner wall face into the room */}
-      <mesh position={[0, -h / 2 - mm(10), innerZ + sill / 2]}>
-        <boxGeometry args={[w + mm(20), mm(20), sill]} />
-        <meshStandardMaterial color="#ddd8d0" roughness={0.6} />
-      </mesh>
-
-      {/* Exterior sill lip flush with outer face */}
-      <mesh position={[0, -h / 2 - mm(8), outerZ - mm(15)]}>
-        <boxGeometry args={[w + mm(10), mm(16), mm(40)]} />
-        <meshStandardMaterial color="#d8d4cc" roughness={0.65} />
-      </mesh>
+      {/* Floor-level French windows get a thin threshold, not a projecting sill */}
+      {opening.sillHeight >= 80 ? (
+        <>
+          <mesh position={[0, -h / 2 - mm(10), innerZ + sill / 2]}>
+            <boxGeometry args={[w + mm(20), mm(20), sill]} />
+            <meshStandardMaterial color="#ddd8d0" roughness={0.6} />
+          </mesh>
+          <mesh position={[0, -h / 2 - mm(8), outerZ - mm(15)]}>
+            <boxGeometry args={[w + mm(10), mm(16), mm(40)]} />
+            <meshStandardMaterial color="#d8d4cc" roughness={0.65} />
+          </mesh>
+        </>
+      ) : (
+        <mesh position={[0, -h / 2, 0]}>
+          <boxGeometry args={[w, mm(12), t]} />
+          <meshStandardMaterial color={type.frameColor} roughness={0.5} />
+        </mesh>
+      )}
     </group>
   );
 };

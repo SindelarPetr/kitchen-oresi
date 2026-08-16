@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { Outlines } from "@react-three/drei";
 import { COUNTERTOPS } from "../catalog";
 import { MappedBoxGeometry } from "../materials/MappedBoxGeometry";
 import { useLaminateMaterial } from "../materials/useLaminateMaterial";
@@ -12,29 +13,39 @@ const CountertopMeshes = () => {
   const ct = COUNTERTOPS[countertopId];
   const material = useLaminateMaterial(countertopId);
   const scene = useResolvedScene();
+  const inspect = useKitchen((s) => s.inspect);
+  const setInspect = useKitchen((s) => s.setInspect);
 
   return (
     <group>
-      {scene.countertops.map((seg) => (
-        <mesh
-          key={seg.id}
-          position={[
-            mm(seg.position[0]),
-            mm(seg.position[1]),
-            mm(seg.position[2]),
-          ]}
-          rotation={[0, seg.rotationY, 0]}
-          material={material}
-        >
-          <MappedBoxGeometry
-            args={[
-              mm(seg.size.width),
-              mm(ct?.thickness ?? seg.size.height),
-              mm(seg.size.depth),
+      {scene.countertops.map((seg) => {
+        const selected =
+          inspect?.kind === "worktop" && inspect.id === seg.id;
+        const args: [number, number, number] = [
+          mm(seg.size.width),
+          mm(ct?.thickness ?? seg.size.height),
+          mm(seg.size.depth),
+        ];
+        return (
+          <mesh
+            key={seg.id}
+            position={[
+              mm(seg.position[0]),
+              mm(seg.position[1]),
+              mm(seg.position[2]),
             ]}
-          />
-        </mesh>
-      ))}
+            rotation={[0, seg.rotationY, 0]}
+            material={material}
+            onClick={(e) => {
+              e.stopPropagation();
+              setInspect({ kind: "worktop", id: seg.id });
+            }}
+          >
+            <MappedBoxGeometry args={args} />
+            {selected && <Outlines thickness={1.5} color="#4ea1ff" />}
+          </mesh>
+        );
+      })}
       {scene.plinths.map((seg) => (
         <mesh
           key={seg.id}
@@ -78,7 +89,11 @@ const BacksplashMeshes = () => {
           material={material}
         >
           <MappedBoxGeometry
-            args={[mm(seg.size.width), mm(seg.size.height), mm(seg.size.depth)]}
+            args={[
+              mm(seg.size.width),
+              mm(seg.size.height),
+              mm(seg.size.depth),
+            ]}
           />
         </mesh>
       ))}

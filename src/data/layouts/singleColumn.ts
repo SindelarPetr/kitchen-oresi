@@ -1,14 +1,9 @@
 import type { KitchenLayout } from "../../layout/types";
-import { BACKSPLASH_HEIGHT } from "../../units";
+import { BACKSPLASH_HEIGHT, BASE_L_OFFSET, WALL_L_OFFSET } from "../../units";
 
 /**
- * Same L-shape and room as the double-column variant, but only the fridge
- * stays a tall column: the oven moves under the hob on the short run and the
- * microwave into an under-worktop housing. The freed column width goes into an
- * 800 mm sink bay (double bowl) plus wall / top cabinets over the worktop run.
- *
- * West run totals 3015 mm as before, so the corner L-return (915) still butts
- * it cleanly. North run totals 2085 mm to the outer face of the jog wall.
+ * Single-column L kitchen. Wall stack clears WALL_L_OFFSET; base drawers clear
+ * the deeper BASE_L_OFFSET so carcasses don't collide in the L. North run = 2085.
  */
 export const SINGLE_COLUMN: KitchenLayout = {
   runs: [
@@ -18,41 +13,39 @@ export const SINGLE_COLUMN: KitchenLayout = {
       offset: 0,
       countertop: "cl-chromix-stribrny",
       backsplash: { height: BACKSPLASH_HEIGHT },
-      // South → corner: filler · fridge · microwave · drawers · sink 800 · DW
-      // Sink centre at 2015; wall-door-1200 above is centred on it.
-      // 15+600+600+400+800+600 = 3015
+      // South → L: … DW · drawers 335
+      // 15+600+600+290+900+610+335 = 3350 (= 3930 − BASE_L_OFFSET)
       base: [
         { catalog: "filler-15" },
         {
           catalog: "tall-fridge-600",
-          // Hinge on the south (wall) side when facing the run
           hinge: "left",
         },
         {
           catalog: "base-microwave-600",
           fitted: { microwave: "appliance-microwave-600" },
         },
-        { catalog: "base-drawers-400" },
+        { catalog: "base-drawers-290" },
         {
-          catalog: "base-sink-800",
-          fitted: { sink: "sink-double", tap: "tap-arch" },
+          catalog: "base-sink-900",
+          fitted: { sink: "sink-single-wide", tap: "tap-arch" },
         },
-        { catalog: "base-dishwasher-600" },
+        { catalog: "base-dishwasher-610" },
+        { catalog: "base-drawers-335" },
       ],
-      // No mid-upper over fridge — only a deep top (560 = fridge depth).
-      // Skip filler + fridge (615) for mid row; 1200 centred on the sink.
+      // Wall ends at WALL_L_OFFSET: 3530.
       upper: [
-        { catalog: "wall-door-800", gapBefore: 615 },
-        { catalog: "wall-door-1200" },
+        { catalog: "wall-door-900", gapBefore: 615 },
         { catalog: "wall-door-600" },
-        { catalog: "wall-door-400", hinge: "right" },
+        { catalog: "wall-door-900" },
+        { catalog: "wall-door-515", hinge: "right" },
       ],
       top: [
         { catalog: "top-deep-600", gapBefore: 15 },
-        { catalog: "top-door-800" },
-        { catalog: "top-door-1200" },
+        { catalog: "top-door-900" },
         { catalog: "top-door-600" },
-        { catalog: "top-door-400", hinge: "right" },
+        { catalog: "top-door-900" },
+        { catalog: "top-door-515", hinge: "right" },
       ],
     },
     {
@@ -61,29 +54,40 @@ export const SINGLE_COLUMN: KitchenLayout = {
       offset: 0,
       countertop: "cl-chromix-stribrny",
       backsplash: { height: BACKSPLASH_HEIGHT },
-      // 900 + 600 + 585 = 2085; hob sits over the oven in the middle unit
+      // Base: 580+470+600+435 = 2085. Wall/top: 400+650+600+435 = 2085.
       base: [
-        { catalog: "base-corner-900", hinge: "left" },
+        {
+          catalog: "base-drawers-470",
+          gapBefore: BASE_L_OFFSET,
+        },
         {
           catalog: "base-oven-hob-600",
           fitted: { hob: "appliance-hob-600", oven: "appliance-oven-600" },
         },
-        { catalog: "base-drawers-585" },
+        { catalog: "base-drawers-435" },
       ],
-      // Offset ≈ west wall-cabinet depth so the two runs only kiss at a corner.
-      // East end: full-height open wood corner shelf (no top door above it).
       upper: [
         {
-          catalog: "wall-door-1200",
-          gapBefore: 300,
-          fitted: { hood: "appliance-hood-600" },
+          catalog: "wall-door-650",
+          gapBefore: WALL_L_OFFSET,
+          hinge: "left",
         },
         {
-          catalog: "wall-open-corner-585",
-          finish: "dc-wood-point-dub-true-nature",
+          catalog: "wall-door-600",
+          hinge: "right",
+          fitted: { hood: "appliance-hood-600" },
         },
+        { catalog: "wall-door-435", hinge: "right" },
       ],
-      top: [{ catalog: "top-door-1200", gapBefore: 300 }],
+      top: [
+        {
+          catalog: "top-door-650",
+          gapBefore: WALL_L_OFFSET,
+          hinge: "left",
+        },
+        { catalog: "top-door-600", hinge: "right" },
+        { catalog: "top-door-435", hinge: "right" },
+      ],
     },
   ],
 };
