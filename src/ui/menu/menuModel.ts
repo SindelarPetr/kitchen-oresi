@@ -23,4 +23,4 @@ export const MENU_DESTINATIONS: MenuDestination[] = [
 ];
 
 export const destinationById = (id: MenuTabId) =>
-  MENU_DESTINATIONS.find((d) => d.id === id) ?? MENU_DESTINATIONS[1];
+  MENU_DESTINATIONS.find((d) => d.id === id) ?? MENU_DESTINATIONS[0];
