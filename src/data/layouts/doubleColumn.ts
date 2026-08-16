@@ -1,5 +1,5 @@
-import type { KitchenLayout } from "../../../layout/types";
-import { BACKSPLASH_HEIGHT, WALL_L_OFFSET } from "../../../units";
+import type { KitchenLayout } from "../../layout/types";
+import { BACKSPLASH_HEIGHT, WALL_L_OFFSET } from "../../units";
 
 /**
  * L-shaped kitchen from plan `rozmery-v-byte`:
@@ -49,19 +49,19 @@ export const DOUBLE_COLUMN: KitchenLayout = {
       ],
       // No mid-upper over fridge — only a deep top (560 = fridge depth).
       // Skip filler + fridge + oven (1215) for mid row; middle 1200 on the sink.
-      // End bay runs on to the north wall (3930) so the stack turns the corner.
+      // End bay stops at 3880 (3930 − 50 post) for the L corner door post.
       upper: [
         { catalog: "wall-door-300", gapBefore: 1215 },
         { catalog: "wall-door-1200" },
         { catalog: "wall-door-900", hinge: "right" },
-        { catalog: "wall-door-315", hinge: "right" },
+        { catalog: "wall-door-265", hinge: "right" },
       ],
       top: [
         { catalog: "top-deep-600", gapBefore: 15 },
         { catalog: "top-door-300", gapBefore: 600 },
         { catalog: "top-door-1200" },
         { catalog: "top-door-900", hinge: "right" },
-        { catalog: "top-door-315", hinge: "right" },
+        { catalog: "top-door-265", hinge: "right" },
       ],
     },
     {

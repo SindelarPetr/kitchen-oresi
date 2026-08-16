@@ -1,5 +1,5 @@
-import type { KitchenLayout } from "../../../layout/types";
-import { BACKSPLASH_HEIGHT } from "../../../units";
+import type { KitchenLayout } from "../../layout/types";
+import { BACKSPLASH_HEIGHT } from "../../units";
 
 /**
  * Reverse of split-columns:

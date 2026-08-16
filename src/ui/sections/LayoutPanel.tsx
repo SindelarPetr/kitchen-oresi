@@ -4,19 +4,27 @@ import { Section } from "./Section";
 
 export const LayoutPanel = () => {
   const layoutId = useKitchen((s) => s.layoutId);
-
-  const active = LAYOUT_LIST.find((v) => v.id === layoutId) ?? LAYOUT_LIST[0];
+  const setLayout = useKitchen((s) => s.setLayout);
 
   return (
     <Section title="Kitchen layout">
       <div className="layout-list">
-        <div className="layout-card active" aria-current="true">
-          <span className="layout-card-name">{active.label}</span>
-          <span className="layout-card-summary">{active.summary}</span>
-        </div>
+        {LAYOUT_LIST.map((variant) => (
+          <button
+            key={variant.id}
+            type="button"
+            className={`layout-card${layoutId === variant.id ? " active" : ""}`}
+            aria-pressed={layoutId === variant.id}
+            onClick={() => setLayout(variant.id)}
+          >
+            <span className="layout-card-name">{variant.label}</span>
+            <span className="layout-card-summary">{variant.summary}</span>
+          </button>
+        ))}
       </div>
       <p className="hint">
-        Single-column is the active layout. Other arrangements are archived.
+        Each layout keeps its own finishes and worktop. Lighting and view
+        options are shared.
       </p>
     </Section>
   );

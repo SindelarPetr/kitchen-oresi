@@ -12,8 +12,12 @@ import type {
   WindowTypeId,
 } from "../catalog";
 
-/** Active kitchen arrangements — see `data/layouts` (archived variants are not registered). */
-export type LayoutId = "single-column";
+/** Registered kitchen arrangements — see `data/layouts`. */
+export type LayoutId =
+  | "double-column"
+  | "single-column"
+  | "split-columns"
+  | "reverse-split-columns";
 
 /** Named wall segments — room footprint may be non-rectangular. */
 export type WallId =
@@ -257,7 +261,7 @@ export type KitchenConfig = {
   /** Which arrangement from `data/layouts` is rendered. */
   layoutId: LayoutId;
   /** Saved appearance keyed by layout; active fields mirror the current one. */
-  appearances: Record<LayoutId, LayoutAppearance>;
+  appearances: Partial<Record<LayoutId, LayoutAppearance>>;
   groupFinish: GroupFinish;
   overrides: Record<string, FinishId>;
   /** Carcass insides. */
