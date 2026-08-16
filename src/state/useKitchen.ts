@@ -483,7 +483,7 @@ export const useKitchen = create<KitchenStore>()(
               id,
             );
           }
-          p.appearances = appearances;
+          p.appearances = appearances as Record<LayoutId, LayoutAppearance>;
           if (p.groupFinish) {
             const g = p.groupFinish;
             const prevWall = asFinish(g.wall);
@@ -506,12 +506,26 @@ export const useKitchen = create<KitchenStore>()(
               asStudioId(p.preferredStudio),
             );
           }
-          p.appearances = appearances;
+          p.appearances = appearances as Record<LayoutId, LayoutAppearance>;
           if (!p.sinkId) p.sinkId = DEFAULT_SINK;
         }
         if (from < 13 || !FEATURES.ikeaStudio) {
           p.preferredStudio = asStudioId(p.preferredStudio);
         }
+        const layoutId = asLayoutId(p.layoutId);
+        const studio = asStudioId(p.preferredStudio);
+        const rawAppearances = (p.appearances ?? {}) as Partial<
+          Record<LayoutId, LayoutAppearance>
+        >;
+        p.layoutId = layoutId;
+        p.preferredStudio = studio;
+        p.appearances = {
+          [layoutId]: normalizeAppearance(
+            rawAppearances[layoutId],
+            layoutId,
+            studio,
+          ),
+        } as Record<LayoutId, LayoutAppearance>;
         return p as KitchenConfig;
       },
       partialize: (s) => ({
@@ -519,7 +533,7 @@ export const useKitchen = create<KitchenStore>()(
         appearances: {
           ...s.appearances,
           [s.layoutId]: appearanceFromState(s),
-        },
+        } as Record<LayoutId, LayoutAppearance>,
         // Flat fields kept for older tabs / debugging; merge prefers appearances
         groupFinish: s.groupFinish,
         overrides: s.overrides,
@@ -527,7 +541,7 @@ export const useKitchen = create<KitchenStore>()(
         drawerInterior: s.drawerInterior,
         countertop: s.countertop,
         backsplash: s.backsplash,
-        sinkMount: "under" as const,
+        sinkMount: s.sinkMount,
         sinkId: s.sinkId,
         preferredStudio: s.preferredStudio,
         handle: "j-pull" as HandleId,
@@ -567,7 +581,8 @@ export const useKitchen = create<KitchenStore>()(
             studio,
           );
         }
-        const active = appearances[layoutId] ?? defaultAppearanceFor(layoutId, studio);
+        const active =
+          appearances[layoutId] ?? defaultAppearanceFor(layoutId, studio);
         return {
           ...current,
           ...defaults,
@@ -575,7 +590,10 @@ export const useKitchen = create<KitchenStore>()(
           handle: "j-pull",
           preferredStudio: studio,
           layoutId,
-          appearances,
+          appearances: {
+            ...appearances,
+            [layoutId]: active,
+          } as Record<LayoutId, LayoutAppearance>,
           ...active,
           circuits: { ...defaults.circuits, ...p.circuits },
           show: { ...defaults.show, ...p.show },

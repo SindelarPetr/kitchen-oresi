@@ -6,9 +6,8 @@ import {
   Shape,
   type BufferGeometry,
 } from "three";
-import { APPLIANCES, COUNTERTOPS } from "../catalog";
+import { APPLIANCES } from "../catalog";
 import { sinkBowlCenterZ } from "../layout/sinkLayout";
-import { useKitchen } from "../state/useKitchen";
 import { mm } from "../units";
 import type { ResolvedModule } from "../layout/types";
 
@@ -249,7 +248,6 @@ const BowlMeshes = ({
 export const Sink = ({ module, sinkId }: Props) => {
   const def = APPLIANCES[sinkId];
   const mount = "under" as const;
-  const countertopId = useKitchen((s) => s.countertop);
 
   const mats = useMemo(
     () => sinkMaterials(def?.sinkMaterial, def?.color ?? "#c9ced4"),
@@ -270,9 +268,9 @@ export const Sink = ({ module, sinkId }: Props) => {
 
   if (!def || !built) return null;
 
-  const ct = mm(COUNTERTOPS[countertopId]?.thickness ?? 40);
   const carcassTop = mm(module.size.height);
-  const rimY = mount === "over" ? carcassTop + ct : carcassTop;
+  // Undermount only — rim sits on the carcass top (bowl hangs under the worktop).
+  const rimY = carcassTop;
   const bowlZ = mm(sinkBowlCenterZ(module.size.depth, def.size.depth));
   const { bowls, gap, bowlW, bowl } = built;
   const offset = bowls === 2 ? (bowlW + gap) / 2 : 0;

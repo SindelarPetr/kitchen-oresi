@@ -257,7 +257,7 @@ export type KitchenConfig = {
   /** Which arrangement from `data/layouts` is rendered. */
   layoutId: LayoutId;
   /** Saved appearance keyed by layout; active fields mirror the current one. */
-  appearances: Partial<Record<LayoutId, LayoutAppearance>>;
+  appearances: Record<LayoutId, LayoutAppearance>;
   groupFinish: GroupFinish;
   overrides: Record<string, FinishId>;
   /** Carcass insides. */
