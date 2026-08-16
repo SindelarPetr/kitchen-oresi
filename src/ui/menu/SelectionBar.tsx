@@ -28,20 +28,28 @@ export const SelectionBar = () => {
   const worktopSummary = formatWorktopDimsLine(
     summarizeWorktops(scene.countertops, ct?.thickness ?? 20),
   );
-  const [expanded, setExpanded] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [sizesOpen, setSizesOpen] = useState(false);
 
   if (!inspect && !selectedId) {
     return (
       <div className="selection-bar">
-        <div className="selection-bar-text">
+        <button
+          type="button"
+          className="selection-bar-toggle"
+          onClick={() => setDetailsOpen((v) => !v)}
+          aria-expanded={detailsOpen}
+        >
           <strong>Kitchen planner</strong>
-          <span className="muted">
-            Click a cabinet, drawer, shelf, or worktop
+          <span className="selection-bar-toggle-hint">
+            {detailsOpen ? "Hide details" : "Details"}
           </span>
-          <span className="muted selectable" style={{ display: "block", marginTop: 4 }}>
-            {worktopSummary}
-          </span>
-        </div>
+        </button>
+        {detailsOpen && (
+          <div className="selection-bar-details">
+            <span className="muted selectable">{worktopSummary}</span>
+          </div>
+        )}
       </div>
     );
   }
@@ -155,12 +163,12 @@ export const SelectionBar = () => {
           <button
             type="button"
             className="selection-bar-expand"
-            onClick={() => setExpanded((v) => !v)}
-            aria-expanded={expanded}
+            onClick={() => setSizesOpen((v) => !v)}
+            aria-expanded={sizesOpen}
           >
-            {expanded ? "Hide sizes" : "Show sizes"}
+            {sizesOpen ? "Hide sizes" : "Show sizes"}
           </button>
-          {expanded && (
+          {sizesOpen && (
             <dl className="inspect-dims">
               {rows.map((r) => (
                 <div key={r.label} className="inspect-dims-row">

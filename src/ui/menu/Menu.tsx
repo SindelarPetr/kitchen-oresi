@@ -40,7 +40,7 @@ export const Menu = () => {
           sheetSnap === "collapsed"
             ? 0
             : sheetSnap === "half"
-              ? sheetH * 0.54
+              ? Math.min(vh * 0.42, 390)
               : sheetH;
         publishInsets(root, {
           insetB: `${tabbar + visible}px`,
