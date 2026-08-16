@@ -5,6 +5,7 @@ type Props = {
   radius: number;
   trimColor: string;
   emissive: [number, number, number];
+  glowIntensity: number;
   on: boolean;
 };
 
@@ -13,6 +14,7 @@ export const DownlightTrim = ({
   radius,
   trimColor,
   emissive,
+  glowIntensity,
   on,
 }: Props) => (
   <group position={position}>
@@ -25,8 +27,9 @@ export const DownlightTrim = ({
       <meshStandardMaterial
         color="#fff8e8"
         emissive={on ? emissive : "#000"}
-        emissiveIntensity={on ? 1 : 0}
+        emissiveIntensity={on ? glowIntensity : 0}
         roughness={0.4}
+        toneMapped={false}
       />
     </mesh>
   </group>

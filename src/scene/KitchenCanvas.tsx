@@ -4,6 +4,7 @@ import { Room } from "./Room";
 import { Modules } from "./Modules";
 import { Countertops, Backsplash } from "./Countertops";
 import { SceneEnvironment } from "./SceneEnvironment";
+import { PostFx } from "./PostFx";
 import { Furniture } from "./Furniture";
 import { Fittings } from "../fittings/Fittings";
 import { CardinalDirections } from "../aids/CardinalDirections";
@@ -68,6 +69,7 @@ export const KitchenCanvas = ({ joy }: Props) => (
     <Suspense fallback={null}>
       <SceneEnvironment />
     </Suspense>
+    <PostFx />
     <CameraRig joy={joy} />
     <ScreenshotBridge />
     <StopAutoOrbitOnInteract />

@@ -2,7 +2,8 @@
 export const mm = (v: number) => v / 1000;
 
 export const PANEL = 18;
-export const FRONT_GAP = 4;
+/** Reveal between neighbouring door / drawer fronts (mm). */
+export const FRONT_GAP = 6;
 export const PLINTH_HEIGHT = 100;
 export const BASE_CARCASS_HEIGHT = 720;
 /** Floor-to-ceiling tall units sit on the plinth like base cabinets. */

@@ -19,6 +19,7 @@ export const GuidesPanel = () => {
             ["human", "Human figure"],
             ["furniture", "Furniture"],
             ["contactShadows", "Contact shadows"],
+            ["bloom", "Bloom"],
           ] as const
         ).map(([key, label]) => (
           <label key={key} className="toggle-row">

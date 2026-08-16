@@ -8,6 +8,7 @@ type Props = {
   height: number;
   trimColor: string;
   emissive: [number, number, number];
+  glowIntensity: number;
   on: boolean;
 };
 
@@ -18,6 +19,7 @@ export const Pendant = ({
   height,
   trimColor,
   emissive,
+  glowIntensity,
   on,
 }: Props) => {
   const ceilingY = mm(ROOM.height);
@@ -41,8 +43,9 @@ export const Pendant = ({
         <meshStandardMaterial
           color="#fff5e0"
           emissive={on ? emissive : "#000"}
-          emissiveIntensity={on ? 1.2 : 0}
+          emissiveIntensity={on ? glowIntensity : 0}
           roughness={0.5}
+          toneMapped={false}
         />
       </mesh>
       {void drop}

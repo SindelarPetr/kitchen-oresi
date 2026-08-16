@@ -19,13 +19,8 @@ export const Fittings = () => {
         const state = circuits[f.circuitId] ?? { on: true, tempK: 4000 as const };
         const def = LIGHTS[f.fitting];
         const rgb = kelvinToRGB(state.tempK);
-        const emissive = state.on
-          ? ([
-              rgb[0] * def.emissiveBoost,
-              rgb[1] * def.emissiveBoost,
-              rgb[2] * def.emissiveBoost,
-            ] as [number, number, number])
-          : ([0, 0, 0] as [number, number, number]);
+        // Keep emissive colour in 0–1; push HDR via emissiveIntensity for bloom.
+        const glow = state.on ? def.emissiveBoost : 0;
 
         if (f.fitting === "led-strip") {
           return (
@@ -40,9 +35,9 @@ export const Fittings = () => {
               length={f.length ?? 600}
               depth={f.depth ?? 320}
               trimColor={def.trimColor}
-              emissive={emissive}
               lightColor={rgb}
               lightIntensity={def.lightIntensity ?? 6}
+              glowIntensity={glow}
               on={state.on}
             />
           );
@@ -59,7 +54,8 @@ export const Fittings = () => {
               ]}
               radius={def.radius}
               trimColor={def.trimColor}
-              emissive={emissive}
+              emissive={rgb}
+              glowIntensity={glow}
               on={state.on}
             />
           );
@@ -73,7 +69,8 @@ export const Fittings = () => {
             radius={def.radius}
             height={def.height ?? 120}
             trimColor={def.trimColor}
-            emissive={emissive}
+            emissive={rgb}
+            glowIntensity={glow}
             on={state.on}
           />
         );

@@ -282,6 +282,7 @@ export type KitchenConfig = {
     human: boolean;
     furniture: boolean;
     contactShadows: boolean;
+    bloom: boolean;
   };
   humanHeight: number;
   presentation: boolean;

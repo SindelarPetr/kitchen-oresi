@@ -424,6 +424,16 @@ export const CABINETS: Record<string, CabinetDef> = {
     height: 720,
     front: { type: "door" },
   },
+  /** West mid-wall equal leaf (single) — pairs with wall-door-970 doubles. */
+  "wall-door-486": {
+    id: "wall-door-486",
+    label: "Wall Door 486",
+    kind: "wall",
+    width: 486,
+    depth: 320,
+    height: 720,
+    front: { type: "door" },
+  },
   /** West mid-wall end bay — stops WALL_L_OFFSET short of the north wall. */
   "wall-door-515": {
     id: "wall-door-515",
@@ -562,6 +572,16 @@ export const CABINETS: Record<string, CabinetDef> = {
     height: 720,
     front: { type: "doubleDoor" },
   },
+  /** West mid-wall equal leaf (double = 2×486). */
+  "wall-door-972": {
+    id: "wall-door-972",
+    label: "Wall Double 972",
+    kind: "wall",
+    width: 972,
+    depth: 320,
+    height: 720,
+    front: { type: "doubleDoor" },
+  },
   "wall-door-1200": {
     id: "wall-door-1200",
     label: "Wall Double 1200",
@@ -656,6 +676,16 @@ export const CABINETS: Record<string, CabinetDef> = {
     label: "Top Door 550",
     kind: "wall",
     width: 550,
+    depth: 320,
+    height: TOP_CABINET_HEIGHT,
+    front: { type: "door" },
+  },
+  /** West ceiling equal leaf (single) — pairs with top-door-972 doubles. */
+  "top-door-486": {
+    id: "top-door-486",
+    label: "Top Door 486",
+    kind: "wall",
+    width: 486,
     depth: 320,
     height: TOP_CABINET_HEIGHT,
     front: { type: "door" },
@@ -775,6 +805,16 @@ export const CABINETS: Record<string, CabinetDef> = {
     label: "Top Door 900",
     kind: "wall",
     width: 900,
+    depth: 320,
+    height: TOP_CABINET_HEIGHT,
+    front: { type: "doubleDoor" },
+  },
+  /** West ceiling equal leaf (double = 2×486). */
+  "top-door-972": {
+    id: "top-door-972",
+    label: "Top Double 972",
+    kind: "wall",
+    width: 972,
     depth: 320,
     height: TOP_CABINET_HEIGHT,
     front: { type: "doubleDoor" },

@@ -221,6 +221,7 @@ export const defaultConfig = (): KitchenConfig => {
       human: true,
       furniture: false,
       contactShadows: true,
+      bloom: true,
     },
     humanHeight: 1750,
     presentation: false,

@@ -33,19 +33,20 @@ export const SINGLE_COLUMN: KitchenLayout = {
         { catalog: "base-dishwasher-610" },
         { catalog: "base-drawers-335" },
       ],
-      // Wall ends at WALL_L_OFFSET: 3530.
+      // Wall / top door run: equal 486 mm leaves (doubles = 972).
+      // 615+972+486+972+486 = 3531 (≈ 3930 − WALL_L_OFFSET).
       upper: [
-        { catalog: "wall-door-900", gapBefore: 615 },
-        { catalog: "wall-door-600" },
-        { catalog: "wall-door-900" },
-        { catalog: "wall-door-515", hinge: "right" },
+        { catalog: "wall-door-972", gapBefore: 615 },
+        { catalog: "wall-door-486" },
+        { catalog: "wall-door-972" },
+        { catalog: "wall-door-486", hinge: "right" },
       ],
       top: [
         { catalog: "top-deep-600", gapBefore: 15 },
-        { catalog: "top-door-900" },
-        { catalog: "top-door-600" },
-        { catalog: "top-door-900" },
-        { catalog: "top-door-515", hinge: "right" },
+        { catalog: "top-door-972" },
+        { catalog: "top-door-486" },
+        { catalog: "top-door-972" },
+        { catalog: "top-door-486", hinge: "right" },
       ],
     },
     {
