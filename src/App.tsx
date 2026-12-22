@@ -1,26 +1,25 @@
 import { useCallback, useState } from "react";
-import { KitchenCanvas } from "./scene/KitchenCanvas";
-import { FloorPlanView } from "./scene/FloorPlanView";
+import { Scene } from "./scene/Scene";
+import { FloorPlanView } from "./plan/FloorPlanView";
 import { Menu } from "./ui/menu/Menu";
 import { PresentationMode } from "./ui/PresentationMode";
 import { SceneLoader } from "./ui/SceneLoader";
-import { WalkOverlay } from "./ui/WalkOverlay";
-import { useDevice } from "./platform/useDevice";
+import { ViewBar } from "./ui/ViewBar";
+import { useDevice } from "./ui/useDevice";
 import { useKitchen } from "./state/useKitchen";
 
 export const App = () => {
   const { isMobileShell } = useDevice();
   const presentation = useKitchen((s) => s.presentation);
-  const displayMode = useKitchen((s) => s.displayMode);
+  const showPlan = useKitchen((s) => s.displayMode === "plan");
   const menuCollapsed = useKitchen((s) => s.menuCollapsed);
-  const [joy, setJoy] = useState({ x: 0, y: 0 });
   const [sceneReady, setSceneReady] = useState(false);
   const markReady = useCallback(() => setSceneReady(true), []);
 
   const appClass = [
     "app",
     presentation ? "app--presentation" : "",
-    !isMobileShell && menuCollapsed ? "app--menu-collapsed" : "",
+    isMobileShell ? "app--phone" : menuCollapsed ? "app--menu-collapsed" : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -28,15 +27,13 @@ export const App = () => {
   return (
     <div className={appClass}>
       <div className="canvas-wrap">
-        {displayMode === "plan" ? (
-          <FloorPlanView />
-        ) : (
-          <>
-            <SceneLoader ready={sceneReady} />
-            <KitchenCanvas joy={joy} onReady={markReady} />
-            <WalkOverlay joy={joy} setJoy={setJoy} />
-          </>
-        )}
+        {/* Hidden, not unmounted, so 3D comes back at once with its camera */}
+        <div className={`scene-layer${showPlan ? " scene-layer--hidden" : ""}`}>
+          <SceneLoader ready={sceneReady} />
+          <Scene paused={showPlan} onReady={markReady} />
+          <ViewBar />
+        </div>
+        {showPlan && <FloorPlanView />}
       </div>
       {!presentation && <Menu />}
       <PresentationMode />

@@ -49,10 +49,9 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   --menu-rail-w: 76px;
-  --menu-panel-w: min(400px, 40vw);
+  --menu-panel-w: min(320px, 38vw);
   --menu-w: calc(var(--menu-panel-w) + var(--menu-rail-w));
   --menu-inset-b: 0px;
-  --menu-inset-r: 0px;
   --tabbar-h: 64px;
 
   /* Aliases used by FloorPlanView SVG and leftover chrome */

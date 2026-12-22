@@ -1,129 +1,77 @@
 import { useEffect } from "react";
-import type { MenuTabId } from "../../layout/types";
-import { useDevice } from "../../platform/useDevice";
-import { useKitchen } from "../../state/useKitchen";
-import { MENU_DESTINATIONS } from "./menuModel";
-import { MenuPanel } from "./MenuPanel";
-import { MenuRail } from "./MenuRail";
-import { MenuSheet } from "./MenuSheet";
-import { MenuTabBar } from "./MenuTabBar";
+import { useKitchen, type MenuTabId } from "../../state/useKitchen";
+import { useDevice } from "../useDevice";
+import { MenuContent } from "./MenuContent";
+import { MenuTabs } from "./MenuTabs";
+import { TABS } from "./tabs";
 
-const publishInsets = (
-  root: HTMLElement,
-  values: { insetB: string; insetR: string },
-) => {
-  root.style.setProperty("--menu-inset-b", values.insetB);
-  root.style.setProperty("--menu-inset-r", values.insetR);
-};
+const isTyping = (target: EventTarget | null) =>
+  target instanceof HTMLElement &&
+  (target.isContentEditable || target.closest("input, textarea, select") !== null);
 
+/** Panel beside the scene; on a phone a sheet that slides up over it. */
 export const Menu = () => {
   const { isMobileShell } = useDevice();
   const menuTab = useKitchen((s) => s.menuTab);
   const setMenuTab = useKitchen((s) => s.setMenuTab);
-  const menuCollapsed = useKitchen((s) => s.menuCollapsed);
+  const collapsed = useKitchen((s) => s.menuCollapsed);
   const setMenuCollapsed = useKitchen((s) => s.setMenuCollapsed);
-  const sheetSnap = useKitchen((s) => s.sheetSnap);
-  const setSheetSnap = useKitchen((s) => s.setSheetSnap);
+  const sheetOpen = useKitchen((s) => s.sheetOpen);
+  const setSheetOpen = useKitchen((s) => s.setSheetOpen);
   const select = useKitchen((s) => s.select);
-  const setInspect = useKitchen((s) => s.setInspect);
 
-  useEffect(() => {
-    const root = document.querySelector(".app") as HTMLElement | null;
-    if (!root) return;
+  const open = isMobileShell ? sheetOpen : !collapsed;
+  const setOpen = (on: boolean) =>
+    isMobileShell ? setSheetOpen(on) : setMenuCollapsed(!on);
 
-    const apply = () => {
-      if (isMobileShell) {
-        const tabbar = 64;
-        const vh = window.innerHeight;
-        const sheetH = Math.min(vh * 0.78, 720);
-        const visible =
-          sheetSnap === "collapsed"
-            ? 0
-            : sheetSnap === "half"
-              ? Math.min(vh * 0.42, 390)
-              : sheetH;
-        publishInsets(root, {
-          insetB: `${tabbar + visible}px`,
-          insetR: "0px",
-        });
-        return;
-      }
-      const rail = 76;
-      const panel = Math.min(400, window.innerWidth * 0.4);
-      const width = menuCollapsed ? rail : rail + panel;
-      publishInsets(root, {
-        insetB: "0px",
-        insetR: `${width}px`,
-      });
-    };
-
-    apply();
-    window.addEventListener("resize", apply);
-    return () => {
-      window.removeEventListener("resize", apply);
-      root.style.removeProperty("--menu-inset-b");
-      root.style.removeProperty("--menu-inset-r");
-    };
-  }, [isMobileShell, menuCollapsed, sheetSnap]);
+  /** Picking the open tab again hides the menu. */
+  const pick = (id: MenuTabId) => {
+    setOpen(!(open && id === menuTab));
+    setMenuTab(id);
+  };
 
   useEffect(() => {
     if (isMobileShell) return;
     const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.isContentEditable)
-      ) {
-        return;
-      }
-      if (e.key >= "1" && e.key <= "5") {
-        const dest = MENU_DESTINATIONS[Number(e.key) - 1];
-        if (dest) {
-          setMenuTab(dest.id);
-          setMenuCollapsed(false);
-        }
+      if (isTyping(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+      const tab = TABS[Number(e.key) - 1];
+      if (tab) {
+        setMenuTab(tab.id);
+        setMenuCollapsed(false);
       } else if (e.key === "\\") {
         setMenuCollapsed(!useKitchen.getState().menuCollapsed);
       } else if (e.key === "Escape") {
         select(null);
-        setInspect(null);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [isMobileShell, setMenuTab, setMenuCollapsed, select, setInspect]);
-
-  const onWideTab = (id: MenuTabId) => {
-    setMenuTab(id);
-    if (menuCollapsed) setMenuCollapsed(false);
-  };
-
-  const onNarrowTab = (id: MenuTabId) => {
-    if (sheetSnap !== "collapsed" && id === menuTab) {
-      setSheetSnap("collapsed");
-      return;
-    }
-    setMenuTab(id);
-    if (sheetSnap === "collapsed") setSheetSnap("half");
-  };
+  }, [isMobileShell, setMenuTab, setMenuCollapsed, select]);
 
   if (isMobileShell) {
     return (
       <div className="menu-narrow">
-        <MenuSheet tab={menuTab} snap={sheetSnap} onSnap={setSheetSnap} />
-        <MenuTabBar active={menuTab} onChange={onNarrowTab} />
+        <aside
+          className={`menu-sheet${open ? " menu-sheet--open" : ""}`}
+          aria-hidden={!open}
+          inert={!open}
+          aria-label="Menu"
+        >
+          <MenuContent onClose={() => setOpen(false)} />
+        </aside>
+        <MenuTabs active={menuTab} open={open} onPick={pick} />
       </div>
     );
   }
 
   return (
-    <aside
-      className={`menu-wide${menuCollapsed ? " menu-wide--collapsed" : ""}`}
-    >
-      <MenuPanel tab={menuTab} />
-      <MenuRail active={menuTab} onChange={onWideTab} />
+    <aside className="menu-wide">
+      {open && (
+        <div className="menu-panel">
+          <MenuContent onClose={() => setOpen(false)} />
+        </div>
+      )}
+      <MenuTabs active={menuTab} open={open} vertical onPick={pick} />
     </aside>
   );
 };

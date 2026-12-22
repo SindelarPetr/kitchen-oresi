@@ -7,7 +7,7 @@ type Props = {
 };
 
 /**
- * Full-screen wait state for the WebGL kitchen. Tracks drei/three loading
+ * Full-screen wait state for the 3D apartment. Tracks drei/three loading
  * progress and stays until the scene reports ready, then fades out.
  */
 export const SceneLoader = ({ ready }: Props) => {
@@ -32,7 +32,7 @@ export const SceneLoader = ({ ready }: Props) => {
       aria-live="polite"
     >
       <div className="scene-loader__card">
-        <p className="scene-loader__title">Loading kitchen</p>
+        <p className="scene-loader__title">Loading apartment</p>
         <div className="scene-loader__track" aria-hidden>
           <div
             className="scene-loader__bar"

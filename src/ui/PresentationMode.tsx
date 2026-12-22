@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useKitchen } from "../state/useKitchen";
-import { useDevice } from "../platform/useDevice";
+import { useDevice } from "./useDevice";
 
 export const PresentationMode = () => {
   const presentation = useKitchen((s) => s.presentation);

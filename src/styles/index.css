@@ -1,0 +1,298 @@
+@import "./tokens.css";
+@import "./controls.css";
+@import "./menu.css";
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.app {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr var(--menu-w);
+  overflow: hidden;
+}
+
+.app--menu-collapsed {
+  --menu-w: var(--menu-rail-w);
+}
+
+.app--presentation {
+  --menu-w: 0px;
+}
+
+.app--phone {
+  grid-template-columns: 1fr;
+  --menu-inset-b: var(--tabbar-h);
+}
+
+.app--phone.app--presentation {
+  --menu-inset-b: 0px;
+}
+
+.canvas-wrap {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  touch-action: none;
+  overscroll-behavior: none;
+}
+
+.scene-layer {
+  position: absolute;
+  inset: 0;
+}
+
+.scene-layer--hidden {
+  visibility: hidden;
+}
+
+.view-bar {
+  position: absolute;
+  left: 50%;
+  bottom: calc(14px + var(--safe-b) + var(--menu-inset-b));
+  transform: translateX(-50%);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 16px);
+  padding: 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--panel) 88%, transparent);
+  border: 1px solid var(--border);
+  backdrop-filter: blur(10px);
+  white-space: nowrap;
+}
+
+.view-bar .seg {
+  border-radius: 999px;
+}
+
+.view-bar .seg-btn {
+  border-radius: 999px;
+  min-height: 30px;
+  padding: 4px 12px;
+}
+
+.view-bar-label {
+  padding-left: 10px;
+  color: var(--fg-muted);
+  font-size: var(--fs-12);
+}
+
+@media (max-width: 480px) {
+  .view-bar {
+    gap: 4px;
+  }
+
+  .view-bar-label {
+    display: none;
+  }
+
+  .view-bar .chip,
+  .view-bar .seg-btn {
+    padding-inline: 9px;
+  }
+}
+
+.kitchen-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  touch-action: none;
+  overscroll-behavior: none;
+  display: block;
+}
+
+.scene-loader {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: var(--surface-0);
+  transition: opacity var(--dur-base) var(--ease);
+  pointer-events: all;
+}
+
+.scene-loader--done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scene-loader__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-3);
+  width: min(280px, 72vw);
+  text-align: center;
+}
+
+.scene-loader__title {
+  margin: 0;
+  font-size: var(--fs-18);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--fg);
+}
+
+.scene-loader__track {
+  width: 100%;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.scene-loader__bar {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  background: var(--accent);
+  transition: transform 180ms var(--ease);
+  will-change: transform;
+}
+
+.scene-loader__hint {
+  margin: 0;
+  font-size: var(--fs-13);
+  line-height: var(--lh-body);
+  color: var(--fg-muted);
+}
+
+.scene-loader__pct {
+  margin: 0;
+  font-size: var(--fs-12);
+  color: var(--fg-subtle);
+}
+
+.floor-plan {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  padding: 12px 12px calc(12px + var(--menu-inset-b));
+  gap: 10px;
+  overflow: hidden;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.floor-plan-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.floor-plan-toolbar strong {
+  display: block;
+  font-size: 16px;
+}
+
+.floor-plan-canvas {
+  flex: 1;
+  min-height: 0;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: auto;
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+
+.floor-plan-svg {
+  display: block;
+}
+
+.floor-plan-svg,
+.floor-plan-svg text,
+.floor-plan-label {
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: text;
+}
+
+/* Halo keeps labels readable where they cross cabinets or door swings */
+.floor-plan-label {
+  paint-order: stroke;
+  stroke: var(--panel-2);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.plan-symbol {
+  cursor: pointer;
+}
+
+.floor-plan-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.floor-plan-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.floor-plan-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 11px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.presentation-bar {
+  position: absolute;
+  top: calc(12px + var(--safe-t));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.orient-hint {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+}
+
+/* On a short landscape phone the tabs stand at the side */
+@media (orientation: landscape) and (max-height: 500px) {
+  .app--phone {
+    --menu-inset-b: 0px;
+  }
+}

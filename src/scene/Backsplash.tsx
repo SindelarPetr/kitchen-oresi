@@ -1,1 +1,0 @@
-export { Backsplash } from "./Countertops";
